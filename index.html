@@ -55,3 +55,75 @@
       <button id="btn-tab-materi" onclick="switchTab('tab-materi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Materi</button>
       <button id="btn-tab-kuis" onclick="switchTab('tab-kuis')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Kuis Interaktif</button>
       <button id="btn-tab-flashcards" onclick="switchTab('tab-flashcards')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Flashcards</button>
+      <button id="btn-tab-games" onclick="switchTab('tab-games')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Permainan</button>
+    </div>
+
+    <!-- Tab Materi -->
+    <section id="tab-materi" class="tab-content grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div id="listMateri" class="contents"></div>
+    </section>
+
+    <!-- Tab Kuis -->
+    <section id="tab-kuis" class="tab-content hidden space-y-4">
+      <div id="listKuis" class="space-y-4"></div>
+      <button onclick="cekKuis()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+        Kumpulkan Jawaban
+      </button>
+      <p id="hasilKuis" class="text-sm text-emerald-700 font-medium"></p>
+    </section>
+
+    <!-- Tab Flashcards -->
+    <section id="tab-flashcards" class="tab-content hidden">
+      <div onclick="flipCard()" class="bg-white border-2 border-indigo-200 rounded-2xl p-10 text-center cursor-pointer hover:shadow-md transition">
+        <span id="flashcardLabel" class="text-xs font-bold text-indigo-500 tracking-wider">PERTANYAAN</span>
+        <p id="flashcardText" class="text-xl font-bold mt-3 text-slate-800"></p>
+        <p class="text-xs text-slate-400 mt-4">(Klik kartu untuk membalik)</p>
+      </div>
+      <div class="mt-4 flex justify-center">
+        <button onclick="nextCard()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+          Kartu Berikutnya →
+        </button>
+      </div>
+    </section>
+
+    <!-- Tab Permainan -->
+    <section id="tab-games" class="tab-content hidden space-y-6">
+      <!-- Game 1: Tebak Kata Acak -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700">Mini-Game 1 (+20 XP)</span>
+        <h3 class="text-lg font-bold mt-2">Susun Kata Acak</h3>
+        <p id="petunjukAcak" class="text-sm text-slate-500 mt-1"></p>
+        <div id="kataAcak" class="text-2xl font-extrabold tracking-widest text-indigo-700 my-4 bg-indigo-50 py-3 rounded-xl text-center"></div>
+        <div class="flex gap-2">
+          <input id="inputAcak" type="text" placeholder="Ketik jawaban di sini..." class="flex-1 px-4 py-2 rounded-xl border text-sm uppercase" />
+          <button onclick="cekScramble()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek</button>
+        </div>
+        <p id="statusAcak"></p>
+      </div>
+
+      <!-- Game 2: Cocokkan Pasangan -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Mini-Game 2 (+30 XP)</span>
+            <h3 class="text-lg font-bold mt-2">Cocokkan Istilah & Arti</h3>
+          </div>
+          <button onclick="resetMatch()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+            Acak Ulang
+          </button>
+        </div>
+        <p id="statusMatch" class="text-sm text-slate-500 mt-1 mb-4"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="kolomIstilah" class="space-y-2"></div>
+          <div id="kolomArti" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/materi.js"></script>
+  <script src="js/kuis.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/games.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.tab-active {
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+.flashcard-inner {
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+.flipped {
+  transform: rotateY(180deg);
+}

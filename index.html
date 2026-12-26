@@ -30,7 +30,7 @@
     <section class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold">Ruang Belajar Leamoo</h1>
-        <p class="text-indigo-100 text-sm">Belajar lebih variatif dengan modul, kuis berpoin, flashcards, dan permainan edukatif.</p>
+        <p class="text-indigo-100 text-sm">Belajar lebih variatif dengan modul, video, lini masa, studi kasus, TTS, dan kuis berpoin.</p>
       </div>
       <button id="absenBtn" onclick="absenHarian()" class="bg-white text-indigo-700 font-semibold px-4 py-2 rounded-xl text-sm hover:bg-indigo-50 transition">
         Absen Hari Ini (+10 XP)
@@ -50,9 +50,10 @@
       </button>
     </section>
 
-    <!-- Navigasi Tab -->
+    <!-- Navigasi Tab Utama -->
     <div class="flex gap-2 mb-6 overflow-x-auto pb-1">
       <button id="btn-tab-materi" onclick="switchTab('tab-materi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Materi</button>
+      <button id="btn-tab-aktivitas" onclick="switchTab('tab-aktivitas')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Aktivitas & Media</button>
       <button id="btn-tab-kuis" onclick="switchTab('tab-kuis')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Kuis Interaktif</button>
       <button id="btn-tab-flashcards" onclick="switchTab('tab-flashcards')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Flashcards</button>
       <button id="btn-tab-games" onclick="switchTab('tab-games')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Permainan</button>
@@ -61,6 +62,87 @@
     <!-- Tab Materi -->
     <section id="tab-materi" class="tab-content grid grid-cols-1 md:grid-cols-2 gap-4">
       <div id="listMateri" class="contents"></div>
+    </section>
+
+    <!-- Tab Aktivitas & Media (BARU) -->
+    <section id="tab-aktivitas" class="tab-content hidden space-y-5">
+      <!-- Sub-Navigasi Aktivitas -->
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-sub-video" onclick="switchSubAktivitas('sub-video')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Video & Catatan</button>
+        <button id="btn-sub-timeline" onclick="switchSubAktivitas('sub-timeline')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Lini Masa</button>
+        <button id="btn-sub-kasus" onclick="switchSubAktivitas('sub-kasus')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Studi Kasus</button>
+        <button id="btn-sub-tts" onclick="switchSubAktivitas('sub-tts')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Teka-Teki Silang</button>
+      </div>
+
+      <!-- 1. Ruang Video & Catatan -->
+      <div id="sub-video" class="sub-aktivitas grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <h3 class="font-bold text-slate-800 mb-3">Video Pembelajaran</h3>
+          <div class="aspect-video rounded-xl overflow-hidden bg-slate-900">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/rfscVS0vtbw" title="Video Pembelajaran" frameborder="0" allowfullscreen></iframe>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Tautan video YouTube bisa diganti kapan saja di file index.html.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
+          <h3 class="font-bold text-slate-800 mb-2">Catatan Pribadi Siswa</h3>
+          <textarea id="catatanSiswa" rows="8" placeholder="Tulis rangkuman atau pertanyaanmu sambil menonton video..." class="w-full flex-1 p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+          <div class="flex items-center justify-between mt-3">
+            <span id="statusCatatan" class="text-xs font-semibold text-emerald-600"></span>
+            <button onclick="simpanCatatan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Simpan Catatan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Lini Masa Interaktif -->
+      <div id="sub-timeline" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+        <h3 class="text-lg font-bold mb-1">Lini Masa Interaktif</h3>
+        <p class="text-sm text-slate-500 mb-4">Klik setiap tahap untuk melihat detail alur materi.</p>
+        <div id="listTimeline" class="flex flex-wrap gap-2 mb-5"></div>
+        <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-100">
+          <span id="tlTahap" class="text-xs font-bold uppercase tracking-wider text-indigo-600"></span>
+          <h4 id="tlJudul" class="text-xl font-bold text-slate-900 mt-1"></h4>
+          <p id="tlRingkas" class="text-sm text-slate-700 mt-2"></p>
+          <p id="tlPoin" class="text-xs font-semibold text-indigo-700 mt-3"></p>
+        </div>
+      </div>
+
+      <!-- 3. Studi Kasus Bercabang -->
+      <div id="sub-kasus" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700">Skenario Bercabang (+20 XP)</span>
+        <h3 class="text-lg font-bold mt-2">Studi Kasus: Persiapan Evaluasi</h3>
+        <p class="text-sm text-slate-600 mt-1 mb-4">Besok ada evaluasi bab baru yang cukup padat, sementara waktu belajarmu malam ini hanya 1 jam. Strategi belajar mana yang akan kamu pilih?</p>
+        <div id="opsiKasusBox" class="space-y-2.5"></div>
+        <div id="hasilKasus" class="hidden"></div>
+      </div>
+
+      <!-- 4. Teka-Teki Silang (TTS) -->
+      <div id="sub-tts" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Teka-Teki Silang (+35 XP)</span>
+        <h3 class="text-lg font-bold mt-2 mb-4">TTS Interaktif Leamoo</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div>
+            <div id="papanTTS" class="grid grid-cols-6 gap-1.5 w-fit"></div>
+            <button onclick="cekTTS()" class="mt-4 px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek Jawaban TTS</button>
+            <p id="statusTTS"></p>
+          </div>
+          <div class="space-y-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <p class="font-bold text-indigo-700 mb-1">Mendatar</p>
+              <ul class="space-y-1 text-slate-600">
+                <li><b>1.</b> Evaluasi singkat berpoin untuk menguji pemahaman (4 huruf)</li>
+                <li><b>3.</b> Nama aplikasi ruang belajar interaktif ini (6 huruf)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="font-bold text-indigo-700 mb-1">Menurun</p>
+              <ul class="space-y-1 text-slate-600">
+                <li><b>2.</b> Ruang tempat guru dan siswa belajar bersama (5 huruf)</li>
+                <li><b>4.</b> Tantangan belajar untuk mengumpulkan poin XP (4 huruf)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Tab Kuis -->
@@ -88,7 +170,6 @@
 
     <!-- Tab Permainan -->
     <section id="tab-games" class="tab-content hidden space-y-6">
-      <!-- Game 1: Tebak Kata Acak -->
       <div class="bg-white rounded-2xl border border-slate-200 p-6">
         <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700">Mini-Game 1 (+20 XP)</span>
         <h3 class="text-lg font-bold mt-2">Susun Kata Acak</h3>
@@ -101,7 +182,6 @@
         <p id="statusAcak"></p>
       </div>
 
-      <!-- Game 2: Cocokkan Pasangan -->
       <div class="bg-white rounded-2xl border border-slate-200 p-6">
         <div class="flex items-center justify-between">
           <div>
@@ -125,5 +205,6 @@
   <script src="js/kuis.js"></script>
   <script src="js/app.js"></script>
   <script src="js/games.js"></script>
+  <script src="js/aktivitas.js"></script>
 </body>
 </html>

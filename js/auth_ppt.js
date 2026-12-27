@@ -1,6 +1,7 @@
 // === 1. SISTEM LOGIN EMAIL (SISWA & GURU) ===
 const KODE_GURU = "guru123";
 const KEY_PERTEMUAN = "leamoo_pertemuan_v3";
+const KEY_LAMPIRAN = "leamoo_lampiran_materi_v1";
 
 function pastikanKompatibilitasApp() {
   if (!document.getElementById("roleBtn")) {
@@ -18,6 +19,7 @@ function ambilSesiUser() {
 function cekLogin() {
   pastikanKompatibilitasApp();
   buatModalEditPertemuan();
+  buatModalLampiran();
   muatDataPertemuan();
 
   const user = ambilSesiUser();
@@ -114,12 +116,12 @@ function terapkanPeranUser(user) {
     if (isGuru) {
       banner.className = "bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = "Dashboard Guru Leamoo — Kelola 15 Pertemuan SKI";
-      if (descBanner) descBanner.innerText = "Klik tombol Edit pada tiap pertemuan untuk menambah materi, Video, link Canva, atau file PPT.";
+      if (descBanner) descBanner.innerText = "Kelola materi, edit pertemuan, unggah PDF/Canva/Link/PPT, dan pantau email siswa.";
       if (absenBtn) absenBtn.classList.add("hidden");
     } else {
       banner.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = `Selamat Datang, ${user.nama}!`;
-      if (descBanner) descBanner.innerText = "Pelajari 15 pertemuan SKI, tonton video, buka Canva/PPT, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
+      if (descBanner) descBanner.innerText = "Pelajari 15 pertemuan SKI, unggah lampiran PDF/Canva/Link, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
       if (absenBtn) absenBtn.classList.remove("hidden");
     }
   }
@@ -139,7 +141,189 @@ function terapkanPeranUser(user) {
   renderLogSiswa();
 }
 
-// === 2. MANAJEMEN 15 PERTEMUAN + EDIT GURU (TEKS, VIDEO, CANVA, PPT) ===
+// === 2. LAMPIRAN PDF / CANVA / LINK PER KARTU MATERI ===
+function ambilSemuaLampiran() {
+  return JSON.parse(localStorage.getItem(KEY_LAMPIRAN)) || {};
+}
+
+function simpanSemuaLampiran(data) {
+  try {
+    localStorage.setItem(KEY_LAMPIRAN, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    alert("Penyimpanan browser penuh! Hapus PDF lama atau gunakan tautan Google Drive / Canva.");
+    return false;
+  }
+}
+
+function buatModalLampiran() {
+  if (document.getElementById("modalLampiranMateri")) return;
+
+  const modalHtml = `
+    <div id="modalLampiranMateri" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 my-8">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📎 Upload PDF / Canva / Link</h3>
+            <p id="subjudulLampiran" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button onclick="tutupModalLampiran()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200">✕</button>
+        </div>
+
+        <form onsubmit="simpanLampiranMateri(event)" class="space-y-4 text-xs">
+          <input type="hidden" id="lampiranMateriId" />
+
+          <div>
+            <label class="font-bold text-slate-700">Judul Lampiran (Opsional)</label>
+            <input id="lampiranJudul" type="text" placeholder="Contoh: Resume Minggu 1 / Poster Canva / Tugas PDF" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200">
+            <label class="font-bold text-rose-800 block mb-1">📄 Upload File PDF (Maks. 2 MB)</label>
+            <input id="lampiranFilePDF" type="file" accept="application/pdf" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-rose-100 file:text-rose-800" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-cyan-50/60 border border-cyan-200">
+            <label class="font-bold text-cyan-900 block mb-1">🎨 Link Desain / Presentasi Canva</label>
+            <input id="lampiranLinkCanva" type="url" placeholder="https://www.canva.com/design/..." class="w-full px-3 py-2 rounded-xl border border-cyan-200 bg-white text-xs" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200">
+            <label class="font-bold text-indigo-900 block mb-1">🔗 Link Lainnya (Google Drive / YouTube / Web)</label>
+            <input id="lampiranLinkUmum" type="url" placeholder="https://drive.google.com/... atau tautan lainnya" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="tutupModalLampiran()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">Simpan Lampiran</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML("beforeend", modalHtml);
+}
+
+function bukaModalLampiran(materiId) {
+  const daftar = ambilPertemuan();
+  const m = daftar.find(item => item.id === materiId);
+  document.getElementById("lampiranMateriId").value = materiId;
+  document.getElementById("subjudulLampiran").innerText = m ? `${m.minggu ? m.minggu + " — " : ""}${m.judul}` : "";
+  document.getElementById("lampiranJudul").value = "";
+  document.getElementById("lampiranFilePDF").value = "";
+  document.getElementById("lampiranLinkCanva").value = "";
+  document.getElementById("lampiranLinkUmum").value = "";
+  document.getElementById("modalLampiranMateri").classList.remove("hidden");
+}
+
+function tutupModalLampiran() {
+  const modal = document.getElementById("modalLampiranMateri");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function simpanLampiranMateri(e) {
+  e.preventDefault();
+  const materiId = document.getElementById("lampiranMateriId").value;
+  const judulInput = document.getElementById("lampiranJudul").value.trim();
+  const filePDF = document.getElementById("lampiranFilePDF").files[0];
+  const linkCanva = document.getElementById("lampiranLinkCanva").value.trim();
+  const linkUmum = document.getElementById("lampiranLinkUmum").value.trim();
+
+  if (!filePDF && !linkCanva && !linkUmum) {
+    return alert("Isi minimal satu lampiran: upload PDF, link Canva, atau link lainnya.");
+  }
+
+  const user = ambilSesiUser();
+  const pengunggah = user ? user.nama : "Pengguna";
+  const semua = ambilSemuaLampiran();
+  if (!semua[materiId]) semua[materiId] = [];
+
+  if (filePDF) {
+    if (filePDF.type !== "application/pdf") {
+      return alert("File yang diunggah harus berformat .PDF.");
+    }
+    if (filePDF.size > 2 * 1024 * 1024) {
+      return alert("Ukuran file PDF maksimal 2 MB. Untuk file besar, unggah ke Google Drive lalu tempel tautannya di kolom Link.");
+    }
+    const dataUrl = await bacaFileKeDataURL(filePDF);
+    semua[materiId].unshift({
+      id: Date.now() + 1,
+      tipe: "pdf",
+      judul: judulInput || filePDF.name,
+      namaFile: filePDF.name,
+      url: dataUrl,
+      pengunggah
+    });
+  }
+
+  if (linkCanva) {
+    semua[materiId].unshift({
+      id: Date.now() + 2,
+      tipe: "canva",
+      judul: judulInput || "Desain Canva",
+      namaFile: "",
+      url: linkCanva,
+      pengunggah
+    });
+  }
+
+  if (linkUmum) {
+    semua[materiId].unshift({
+      id: Date.now() + 3,
+      tipe: "link",
+      judul: judulInput || "Tautan Lampiran",
+      namaFile: "",
+      url: linkUmum,
+      pengunggah
+    });
+  }
+
+  if (simpanSemuaLampiran(semua)) {
+    tutupModalLampiran();
+    renderPertemuan15();
+  }
+}
+
+function hapusLampiranMateri(materiId, lampiranId) {
+  if (!confirm("Hapus lampiran ini?")) return;
+  const semua = ambilSemuaLampiran();
+  if (!semua[materiId]) return;
+  semua[materiId] = semua[materiId].filter(item => item.id !== lampiranId);
+  simpanSemuaLampiran(semua);
+  renderPertemuan15();
+}
+
+function renderDaftarLampiranKartu(materiId) {
+  const semua = ambilSemuaLampiran();
+  const daftar = semua[materiId] || [];
+  if (daftar.length === 0) return "";
+
+  return `
+    <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+      <p class="text-[11px] font-bold text-slate-500">📎 Lampiran (PDF / Canva / Link):</p>
+      <div class="flex flex-wrap gap-1.5">
+        ${daftar.map(item => {
+          const warna = item.tipe === "pdf"
+            ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
+            : item.tipe === "canva"
+            ? "bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100"
+            : "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100";
+          const ikon = item.tipe === "pdf" ? "📄" : item.tipe === "canva" ? "🎨" : "🔗";
+          const attrLink = item.tipe === "pdf" ? `download="${item.namaFile || 'dokumen.pdf'}"` : `target="_blank"`;
+
+          return `
+            <div class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold ${warna}">
+              <a href="${item.url}" ${attrLink} class="hover:underline">${ikon} ${item.judul}</a>
+              <button onclick="hapusLampiranMateri(${materiId}, ${item.id})" title="Hapus" class="ml-1 text-slate-400 hover:text-rose-600">✕</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+// === 3. MANAJEMEN 15 PERTEMUAN + EDIT GURU (TEKS, VIDEO, CANVA, PPT) ===
 function ambilPertemuan() {
   const tersimpan = JSON.parse(localStorage.getItem(KEY_PERTEMUAN));
   if (tersimpan && Array.isArray(tersimpan) && tersimpan.length > 0) {
@@ -179,7 +363,6 @@ function ubahKeEmbedYouTube(url) {
 function renderMediaPertemuan(m) {
   let html = "";
 
-  // Video (YouTube Embed, Upload MP4, atau Link Eksternal)
   if (m.videoUrl) {
     const ytEmbed = ubahKeEmbedYouTube(m.videoUrl);
     if (ytEmbed) {
@@ -198,13 +381,12 @@ function renderMediaPertemuan(m) {
         </div>`;
     } else {
       html += `
-        <a href="${m.videoUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+        <a href="${m.videoUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition mt-2">
           🎬 Tonton Video ↗
         </a>`;
     }
   }
 
-  // Tombol Canva & PPT
   let tombolMedia = "";
   if (m.canvaUrl) {
     tombolMedia += `
@@ -273,7 +455,7 @@ function renderPertemuan15() {
     ? `<div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
          <div>
            <p class="text-sm font-extrabold text-amber-950">📚 Kurikulum SKI (${daftar.length} Pertemuan)</p>
-           <p class="text-xs text-amber-800">Klik <b>Edit</b> pada kartu mana saja untuk memperbarui teks, Video, Canva, atau PPT.</p>
+           <p class="text-xs text-amber-800">Klik <b>Edit</b> untuk ubah isi/video/PPT, atau klik <b>📎 Upload PDF/Canva/Link</b> di tiap kartu.</p>
          </div>
          <button onclick="bukaModalEdit(null)" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
            + Tambah Pertemuan Baru
@@ -308,19 +490,25 @@ function renderPertemuan15() {
           <h3 class="text-base font-extrabold text-slate-900 leading-snug">${m.judul}</h3>
           <p class="text-xs text-slate-500 mt-1">${m.ringkasan || ""}</p>
 
-          <!-- Isi Lengkap & Media (Bisa Buka/Tutup) -->
+          <button onclick="toggleDetailPertemuan(${m.id})" class="mt-2.5 text-xs font-bold text-indigo-600 hover:underline">
+            📖 Baca Materi Lengkap ▾
+          </button>
+
           <div id="detail-materi-${m.id}" class="hidden mt-3 pt-3 border-t border-slate-100">
             <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${m.isi}</p>
             ${renderMediaPertemuan(m)}
           </div>
+
+          ${renderDaftarLampiranKartu(m.id)}
         </div>
 
-        <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
-          <button onclick="toggleDetailPertemuan(${m.id})" class="text-xs font-bold text-indigo-600 hover:underline">
-            📖 Baca Materi & Media ▾
-          </button>
-          <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
+        <!-- Baris Aksi: Tandai Selesai + Upload PDF/Canva/Link -->
+        <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+          <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
             ${m.selesai ? "✓ Selesai" : "Tandai Selesai (+25 XP)"}
+          </button>
+          <button onclick="bukaModalLampiran(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+            📎 Upload PDF / Canva / Link
           </button>
         </div>
       </article>
@@ -330,12 +518,12 @@ function renderPertemuan15() {
   wadah.innerHTML = headerKontrol + kartuHtml;
 }
 
-// === 3. MODAL EDIT & TAMBAH PERTEMUAN (KHUSUS GURU) ===
+// === 4. MODAL EDIT & TAMBAH PERTEMUAN (KHUSUS GURU) ===
 function buatModalEditPertemuan() {
   if (document.getElementById("modalEditPertemuan")) return;
 
   const modalHtml = `
-    <div id="modalEditPertemuan" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modalEditPertemuan" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 overflow-y-auto">
       <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 my-8 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <h3 id="judulModalEdit" class="text-lg font-extrabold text-slate-900">✏️ Edit Materi Pertemuan</h3>
@@ -371,24 +559,17 @@ function buatModalEditPertemuan() {
             <textarea id="editIsi" rows="4" required placeholder="Tulis penjelasan lengkap materi di sini..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs"></textarea>
           </div>
 
-          <!-- Bagian Lampiran Media -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <p class="text-xs font-extrabold text-slate-800">📎 Lampiran Media Pembelajaran (Opsional)</p>
-
-            <!-- Video -->
             <div>
               <label class="text-[11px] font-bold text-rose-700">1. Video (Tautan YouTube / Drive atau Unggah MP4 maks. 3 MB)</label>
               <input id="editVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
               <input id="editVideoFile" type="file" accept="video/mp4,video/webm" class="w-full mt-1.5 text-[11px] text-slate-600" />
             </div>
-
-            <!-- Canva -->
             <div>
               <label class="text-[11px] font-bold text-cyan-800">2. Tautan Desain / Presentasi Canva</label>
               <input id="editCanvaUrl" type="url" placeholder="https://www.canva.com/design/..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
             </div>
-
-            <!-- PPT -->
             <div>
               <label class="text-[11px] font-bold text-orange-800">3. Slide PPT (Tautan Google Slides / Unggah .ppt/.pptx maks. 3 MB)</label>
               <input id="editPptUrl" type="url" placeholder="https://docs.google.com/presentation/..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
@@ -467,7 +648,7 @@ async function simpanHasilEdit(e) {
 
   if (videoFile) {
     if (videoFile.size > 3 * 1024 * 1024) {
-      return alert("Ukuran file video unggahan maksimal 3 MB. Untuk video panjang, unggah ke YouTube/Drive lalu tempel tautannya.");
+      return alert("Ukuran file video unggahan maksimal 3 MB. Untuk video panjang, tempel tautan YouTube/Drive.");
     }
     videoUrl = await bacaFileKeDataURL(videoFile);
   }
@@ -523,7 +704,6 @@ async function simpanHasilEdit(e) {
   }
 }
 
-// Timpa fungsi tambahMateri & renderMateri lama dari app.js agar sinkron ke 15 pertemuan
 window.tambahMateri = function () {
   const user = ambilSesiUser();
   if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat menambah materi.");
@@ -557,7 +737,16 @@ window.tambahMateri = function () {
 
 window.renderMateri = renderPertemuan15;
 
-// === 4. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
+// Pastikan setiap kali renderAll dipanggil, kartu 15 pertemuan & tombol upload tetap aktif
+const prevRenderAllAuth = window.renderAll;
+window.renderAll = function () {
+  if (prevRenderAllAuth) {
+    try { prevRenderAllAuth(); } catch (e) {}
+  }
+  renderPertemuan15();
+};
+
+// === 5. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
 function ambilLogSiswa() {
   return JSON.parse(localStorage.getItem("leamoo_log_siswa_v1")) || [];
 }
@@ -618,7 +807,7 @@ function renderLogSiswa() {
   `).join("");
 }
 
-// === 5. UPLOAD & LINK PPT GLOBAL DI MATERI ===
+// === 6. UPLOAD & LINK PPT GLOBAL DI MATERI ===
 function ambilDaftarPPT() {
   return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
 }

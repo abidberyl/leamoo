@@ -1,7 +1,7 @@
 // === 1. SISTEM LOGIN EMAIL (SISWA & GURU) ===
 const KODE_GURU = "guru123";
+const KEY_PERTEMUAN = "leamoo_pertemuan_v3";
 
-// Cegah error dari js/app.js lama yang masih mencari #roleBtn
 function pastikanKompatibilitasApp() {
   if (!document.getElementById("roleBtn")) {
     const dummy = document.createElement("span");
@@ -17,6 +17,9 @@ function ambilSesiUser() {
 
 function cekLogin() {
   pastikanKompatibilitasApp();
+  buatModalEditPertemuan();
+  muatDataPertemuan();
+
   const user = ambilSesiUser();
   const overlay = document.getElementById("loginOverlay");
   const appShell = document.getElementById("appShell");
@@ -83,17 +86,16 @@ function logoutUser() {
 function terapkanPeranUser(user) {
   const isGuru = user.role === "guru";
 
-  // 1. Sinkronkan dengan state global app.js secara aman
   try {
     if (typeof state !== "undefined") {
       state.role = user.role;
+      state.materi = ambilPertemuan();
       if (typeof saveState === "function") saveState();
     }
   } catch (err) {
     console.warn("Sinkronisasi state:", err);
   }
 
-  // 2. Ubah identitas di Header
   const infoUser = document.getElementById("infoUserHeader");
   if (infoUser) {
     infoUser.innerHTML = `
@@ -104,7 +106,6 @@ function terapkanPeranUser(user) {
     `;
   }
 
-  // 3. Bedakan tampilan Banner & Tombol Absen antara Guru vs Siswa
   const absenBtn = document.getElementById("absenBtn");
   const banner = absenBtn ? absenBtn.closest("section") : null;
   if (banner) {
@@ -112,34 +113,451 @@ function terapkanPeranUser(user) {
     const descBanner = banner.querySelector("p");
     if (isGuru) {
       banner.className = "bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
-      if (judulBanner) judulBanner.innerText = "Dashboard Guru Leamoo — Kelola Kelas SKI";
-      if (descBanner) descBanner.innerText = "Anda masuk sebagai Guru. Kelola modul materi, unggah PPT, dan pantau email siswa di bawah.";
+      if (judulBanner) judulBanner.innerText = "Dashboard Guru Leamoo — Kelola 15 Pertemuan SKI";
+      if (descBanner) descBanner.innerText = "Klik tombol Edit pada tiap pertemuan untuk menambah materi, Video, link Canva, atau file PPT.";
       if (absenBtn) absenBtn.classList.add("hidden");
     } else {
       banner.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = `Selamat Datang, ${user.nama}!`;
-      if (descBanner) descBanner.innerText = "Pelajari modul SKI, unduh PPT, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
+      if (descBanner) descBanner.innerText = "Pelajari 15 pertemuan SKI, tonton video, buka Canva/PPT, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
       if (absenBtn) absenBtn.classList.remove("hidden");
     }
   }
 
-  // 4. Tampilkan / Sembunyikan semua panel khusus Guru
   document.querySelectorAll(".guru-only").forEach(el => {
     if (isGuru) el.classList.remove("hidden");
     else el.classList.add("hidden");
   });
 
-  // 5. Render ulang seluruh komponen
   try {
     if (typeof renderAll === "function") renderAll();
   } catch (err) {
     console.warn("renderAll:", err);
   }
+  renderPertemuan15();
   renderDaftarPPT();
   renderLogSiswa();
 }
 
-// === 2. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
+// === 2. MANAJEMEN 15 PERTEMUAN + EDIT GURU (TEKS, VIDEO, CANVA, PPT) ===
+function ambilPertemuan() {
+  const tersimpan = JSON.parse(localStorage.getItem(KEY_PERTEMUAN));
+  if (tersimpan && Array.isArray(tersimpan) && tersimpan.length > 0) {
+    return tersimpan;
+  }
+  return JSON.parse(JSON.stringify(defaultMateri));
+}
+
+function simpanPertemuan(daftar) {
+  try {
+    localStorage.setItem(KEY_PERTEMUAN, JSON.stringify(daftar));
+    if (typeof state !== "undefined") {
+      state.materi = daftar;
+      if (typeof saveState === "function") saveState();
+    }
+    return true;
+  } catch (e) {
+    alert("Penyimpanan browser penuh! Untuk Video atau PPT berukuran besar, gunakan tautan YouTube / Google Drive / Canva.");
+    return false;
+  }
+}
+
+function muatDataPertemuan() {
+  const daftar = ambilPertemuan();
+  if (typeof state !== "undefined") {
+    state.materi = daftar;
+  }
+}
+
+function ubahKeEmbedYouTube(url) {
+  if (!url) return null;
+  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = url.match(regExp);
+  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+}
+
+function renderMediaPertemuan(m) {
+  let html = "";
+
+  // Video (YouTube Embed, Upload MP4, atau Link Eksternal)
+  if (m.videoUrl) {
+    const ytEmbed = ubahKeEmbedYouTube(m.videoUrl);
+    if (ytEmbed) {
+      html += `
+        <div class="mt-3">
+          <p class="text-[11px] font-bold text-slate-500 mb-1">🎬 Video Pembelajaran</p>
+          <div class="aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200">
+            <iframe class="w-full h-full" src="${ytEmbed}" frameborder="0" allowfullscreen></iframe>
+          </div>
+        </div>`;
+    } else if (m.videoUrl.startsWith("data:video")) {
+      html += `
+        <div class="mt-3">
+          <p class="text-[11px] font-bold text-slate-500 mb-1">🎬 Video Unggahan Guru</p>
+          <video controls class="w-full rounded-xl bg-black max-h-64" src="${m.videoUrl}"></video>
+        </div>`;
+    } else {
+      html += `
+        <a href="${m.videoUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+          🎬 Tonton Video ↗
+        </a>`;
+    }
+  }
+
+  // Tombol Canva & PPT
+  let tombolMedia = "";
+  if (m.canvaUrl) {
+    tombolMedia += `
+      <a href="${m.canvaUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200 text-xs font-bold hover:bg-cyan-100 transition">
+        🎨 Buka Materi Canva ↗
+      </a>`;
+  }
+  if (m.pptUrl) {
+    const isUpload = m.pptTipe === "upload" || m.pptUrl.startsWith("data:");
+    tombolMedia += `
+      <a href="${m.pptUrl}" ${isUpload ? `download="${m.pptNama || 'Materi_SKI.pptx'}"` : `target="_blank"`}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 text-xs font-bold hover:bg-orange-100 transition">
+        📊 ${isUpload ? "Unduh PPT" : "Buka Slide PPT ↗"}
+      </a>`;
+  }
+
+  if (tombolMedia) {
+    html += `<div class="flex flex-wrap gap-2 mt-3">${tombolMedia}</div>`;
+  }
+
+  return html;
+}
+
+function toggleDetailPertemuan(id) {
+  const el = document.getElementById(`detail-materi-${id}`);
+  if (el) el.classList.toggle("hidden");
+}
+
+function tandaiSelesaiPertemuan(id) {
+  const daftar = ambilPertemuan();
+  const target = daftar.find(m => m.id === id);
+  if (!target) return;
+
+  if (!target.selesai) {
+    target.selesai = true;
+    if (typeof state !== "undefined") state.xp += 25;
+  } else {
+    target.selesai = false;
+  }
+
+  simpanPertemuan(daftar);
+  if (typeof renderAll === "function") {
+    try { renderAll(); } catch (e) {}
+  }
+  renderPertemuan15();
+}
+
+function hapusPertemuan(id) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return;
+  if (!confirm("Hapus pertemuan ini secara permanen?")) return;
+  const daftar = ambilPertemuan().filter(m => m.id !== id);
+  simpanPertemuan(daftar);
+  renderPertemuan15();
+}
+
+function renderPertemuan15() {
+  const wadah = document.getElementById("listMateri");
+  if (!wadah) return;
+
+  const user = ambilSesiUser();
+  const isGuru = user && user.role === "guru";
+  const daftar = ambilPertemuan();
+
+  const headerKontrol = isGuru
+    ? `<div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+         <div>
+           <p class="text-sm font-extrabold text-amber-950">📚 Kurikulum SKI (${daftar.length} Pertemuan)</p>
+           <p class="text-xs text-amber-800">Klik <b>Edit</b> pada kartu mana saja untuk memperbarui teks, Video, Canva, atau PPT.</p>
+         </div>
+         <button onclick="bukaModalEdit(null)" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+           + Tambah Pertemuan Baru
+         </button>
+       </div>`
+    : `<div class="md:col-span-2 flex items-center justify-between bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3">
+         <p class="text-xs sm:text-sm font-bold text-indigo-900">📚 Daftar Pertemuan SKI (Minggu 1 – ${daftar.length})</p>
+         <span class="text-xs font-bold text-indigo-700">${daftar.filter(m => m.selesai).length}/${daftar.length} Selesai</span>
+       </div>`;
+
+  const kartuHtml = daftar.map((m, idx) => {
+    const labelMinggu = m.minggu || `Minggu ${idx + 1}`;
+    const punyaMedia = (m.videoUrl ? "🎬 " : "") + (m.canvaUrl ? "🎨 " : "") + (m.pptUrl ? "📊" : "");
+
+    return `
+      <article class="bg-white rounded-2xl border ${m.selesai ? "border-emerald-300" : "border-slate-200"} p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">${labelMinggu}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${m.kategori || "SKI"}</span>
+              ${punyaMedia ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">${punyaMedia}</span>` : ""}
+            </div>
+            ${isGuru ? `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="bukaModalEdit(${m.id})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold hover:bg-amber-200 transition">✏️ Edit</button>
+                <button onclick="hapusPertemuan(${m.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold hover:bg-rose-100 transition">🗑️</button>
+              </div>
+            ` : ""}
+          </div>
+
+          <h3 class="text-base font-extrabold text-slate-900 leading-snug">${m.judul}</h3>
+          <p class="text-xs text-slate-500 mt-1">${m.ringkasan || ""}</p>
+
+          <!-- Isi Lengkap & Media (Bisa Buka/Tutup) -->
+          <div id="detail-materi-${m.id}" class="hidden mt-3 pt-3 border-t border-slate-100">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${m.isi}</p>
+            ${renderMediaPertemuan(m)}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+          <button onclick="toggleDetailPertemuan(${m.id})" class="text-xs font-bold text-indigo-600 hover:underline">
+            📖 Baca Materi & Media ▾
+          </button>
+          <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
+            ${m.selesai ? "✓ Selesai" : "Tandai Selesai (+25 XP)"}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  wadah.innerHTML = headerKontrol + kartuHtml;
+}
+
+// === 3. MODAL EDIT & TAMBAH PERTEMUAN (KHUSUS GURU) ===
+function buatModalEditPertemuan() {
+  if (document.getElementById("modalEditPertemuan")) return;
+
+  const modalHtml = `
+    <div id="modalEditPertemuan" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 my-8 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <h3 id="judulModalEdit" class="text-lg font-extrabold text-slate-900">✏️ Edit Materi Pertemuan</h3>
+          <button onclick="tutupModalEdit()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200">✕</button>
+        </div>
+
+        <form onsubmit="simpanHasilEdit(event)" class="space-y-3.5 text-sm">
+          <input type="hidden" id="editId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-slate-700">Pertemuan / Minggu</label>
+              <input id="editMinggu" type="text" required placeholder="Contoh: Minggu 1" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Kategori / Bab</label>
+              <input id="editKategori" type="text" placeholder="Contoh: Era Klasik" class="w-full mt-1 px-3 py-2 rounded-xl border text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700">Judul Materi</label>
+            <input id="editJudul" type="text" required placeholder="Judul pertemuan..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs" />
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700">Ringkasan Singkat</label>
+            <input id="editRingkasan" type="text" placeholder="1 kalimat ringkasan..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs" />
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700">Isi Materi Lengkap</label>
+            <textarea id="editIsi" rows="4" required placeholder="Tulis penjelasan lengkap materi di sini..." class="w-full mt-1 px-3 py-2 rounded-xl border text-xs"></textarea>
+          </div>
+
+          <!-- Bagian Lampiran Media -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <p class="text-xs font-extrabold text-slate-800">📎 Lampiran Media Pembelajaran (Opsional)</p>
+
+            <!-- Video -->
+            <div>
+              <label class="text-[11px] font-bold text-rose-700">1. Video (Tautan YouTube / Drive atau Unggah MP4 maks. 3 MB)</label>
+              <input id="editVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
+              <input id="editVideoFile" type="file" accept="video/mp4,video/webm" class="w-full mt-1.5 text-[11px] text-slate-600" />
+            </div>
+
+            <!-- Canva -->
+            <div>
+              <label class="text-[11px] font-bold text-cyan-800">2. Tautan Desain / Presentasi Canva</label>
+              <input id="editCanvaUrl" type="url" placeholder="https://www.canva.com/design/..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
+            </div>
+
+            <!-- PPT -->
+            <div>
+              <label class="text-[11px] font-bold text-orange-800">3. Slide PPT (Tautan Google Slides / Unggah .ppt/.pptx maks. 3 MB)</label>
+              <input id="editPptUrl" type="url" placeholder="https://docs.google.com/presentation/..." class="w-full mt-1 px-3 py-2 rounded-xl border bg-white text-xs" />
+              <input id="editPptFile" type="file" accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="w-full mt-1.5 text-[11px] text-slate-600" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="tutupModalEdit()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">💾 Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML("beforeend", modalHtml);
+}
+
+function bukaModalEdit(id) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat mengedit materi.");
+
+  const daftar = ambilPertemuan();
+  const m = id ? daftar.find(item => item.id === id) : null;
+
+  document.getElementById("judulModalEdit").innerText = m ? `✏️ Edit ${m.minggu || "Materi"}` : "➕ Tambah Pertemuan Baru";
+  document.getElementById("editId").value = m ? m.id : "";
+  document.getElementById("editMinggu").value = m ? (m.minggu || "") : `Minggu ${daftar.length + 1}`;
+  document.getElementById("editKategori").value = m ? (m.kategori || "") : "SKI SMA";
+  document.getElementById("editJudul").value = m ? m.judul : "";
+  document.getElementById("editRingkasan").value = m ? (m.ringkasan || "") : "";
+  document.getElementById("editIsi").value = m ? m.isi : "";
+  document.getElementById("editVideoUrl").value = (m && m.videoUrl && !m.videoUrl.startsWith("data:")) ? m.videoUrl : "";
+  document.getElementById("editCanvaUrl").value = m ? (m.canvaUrl || "") : "";
+  document.getElementById("editPptUrl").value = (m && m.pptUrl && !m.pptUrl.startsWith("data:")) ? m.pptUrl : "";
+  document.getElementById("editVideoFile").value = "";
+  document.getElementById("editPptFile").value = "";
+
+  document.getElementById("modalEditPertemuan").classList.remove("hidden");
+}
+
+function tutupModalEdit() {
+  const modal = document.getElementById("modalEditPertemuan");
+  if (modal) modal.classList.add("hidden");
+}
+
+function bacaFileKeDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function simpanHasilEdit(e) {
+  e.preventDefault();
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return;
+
+  const idVal = document.getElementById("editId").value;
+  const minggu = document.getElementById("editMinggu").value.trim();
+  const kategori = document.getElementById("editKategori").value.trim();
+  const judul = document.getElementById("editJudul").value.trim();
+  const ringkasan = document.getElementById("editRingkasan").value.trim();
+  const isi = document.getElementById("editIsi").value.trim();
+
+  let videoUrl = document.getElementById("editVideoUrl").value.trim();
+  const canvaUrl = document.getElementById("editCanvaUrl").value.trim();
+  let pptUrl = document.getElementById("editPptUrl").value.trim();
+  let pptNama = "";
+  let pptTipe = pptUrl ? "link" : "";
+
+  const videoFile = document.getElementById("editVideoFile").files[0];
+  const pptFile = document.getElementById("editPptFile").files[0];
+
+  if (videoFile) {
+    if (videoFile.size > 3 * 1024 * 1024) {
+      return alert("Ukuran file video unggahan maksimal 3 MB. Untuk video panjang, unggah ke YouTube/Drive lalu tempel tautannya.");
+    }
+    videoUrl = await bacaFileKeDataURL(videoFile);
+  }
+
+  if (pptFile) {
+    if (pptFile.size > 3 * 1024 * 1024) {
+      return alert("Ukuran file PPT maksimal 3 MB. Untuk file besar, gunakan tautan Google Slides / Canva.");
+    }
+    pptUrl = await bacaFileKeDataURL(pptFile);
+    pptNama = pptFile.name;
+    pptTipe = "upload";
+  }
+
+  const daftar = ambilPertemuan();
+  if (idVal) {
+    const idx = daftar.findIndex(item => item.id === Number(idVal));
+    if (idx !== -1) {
+      const lama = daftar[idx];
+      daftar[idx] = {
+        ...lama,
+        minggu,
+        kategori,
+        judul,
+        ringkasan,
+        isi,
+        videoUrl: videoUrl || (lama.videoUrl && lama.videoUrl.startsWith("data:") ? lama.videoUrl : ""),
+        canvaUrl,
+        pptUrl: pptUrl || (lama.pptUrl && lama.pptUrl.startsWith("data:") ? lama.pptUrl : ""),
+        pptNama: pptNama || lama.pptNama || "",
+        pptTipe: pptTipe || lama.pptTipe || ""
+      };
+    }
+  } else {
+    daftar.push({
+      id: Date.now(),
+      minggu,
+      kategori,
+      judul,
+      ringkasan,
+      isi,
+      videoUrl,
+      canvaUrl,
+      pptUrl,
+      pptNama,
+      pptTipe,
+      selesai: false
+    });
+  }
+
+  if (simpanPertemuan(daftar)) {
+    tutupModalEdit();
+    renderPertemuan15();
+  }
+}
+
+// Timpa fungsi tambahMateri & renderMateri lama dari app.js agar sinkron ke 15 pertemuan
+window.tambahMateri = function () {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat menambah materi.");
+  const judul = document.getElementById("inputJudul").value.trim();
+  const kategori = document.getElementById("inputKategori").value.trim() || "SKI SMA";
+  const isi = document.getElementById("inputIsi").value.trim();
+  if (!judul || !isi) return alert("Isi judul dan materi terlebih dahulu.");
+
+  const daftar = ambilPertemuan();
+  daftar.push({
+    id: Date.now(),
+    minggu: `Minggu ${daftar.length + 1}`,
+    judul,
+    kategori,
+    ringkasan: isi.slice(0, 90) + "...",
+    isi,
+    videoUrl: "",
+    canvaUrl: "",
+    pptUrl: "",
+    pptNama: "",
+    pptTipe: "",
+    selesai: false
+  });
+  if (simpanPertemuan(daftar)) {
+    document.getElementById("inputJudul").value = "";
+    document.getElementById("inputKategori").value = "";
+    document.getElementById("inputIsi").value = "";
+    renderPertemuan15();
+  }
+};
+
+window.renderMateri = renderPertemuan15;
+
+// === 4. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
 function ambilLogSiswa() {
   return JSON.parse(localStorage.getItem("leamoo_log_siswa_v1")) || [];
 }
@@ -200,7 +618,7 @@ function renderLogSiswa() {
   `).join("");
 }
 
-// === 3. UPLOAD & LINK PPT DI MATERI ===
+// === 5. UPLOAD & LINK PPT GLOBAL DI MATERI ===
 function ambilDaftarPPT() {
   return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
 }
@@ -288,7 +706,7 @@ function renderDaftarPPT() {
   const daftar = ambilDaftarPPT();
 
   if (daftar.length === 0) {
-    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada slide PPT yang diunggah oleh guru.</p>`;
+    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada slide PPT global yang diunggah oleh guru.</p>`;
     return;
   }
 

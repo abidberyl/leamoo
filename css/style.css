@@ -1,15 +1,41 @@
-.tab-active {
-  background-color: #4f46e5;
-  color: #ffffff;
+:root {
+  --warna-magenta: #E1386C;
+  --warna-koral: #E86A4A;
+  --warna-emas: #EA9E27;
 }
+
+body {
+  background-color: #FFF9F7 !important;
+}
+
+/* Banner & Gradien Utama */
+.bg-gradient-to-r {
+  background-image: linear-gradient(135deg, var(--warna-magenta), var(--warna-koral), var(--warna-emas)) !important;
+}
+
+/* Tombol & Aksen Utama */
+.bg-indigo-600 { background-color: var(--warna-magenta) !important; }
+.hover\:bg-indigo-700:hover { background-color: #C72B5B !important; }
+.text-indigo-700, .text-indigo-600 { color: var(--warna-magenta) !important; }
+.bg-indigo-50 { background-color: #FFF0F4 !important; }
+.border-indigo-200, .border-indigo-300 { border-color: #F8B4C8 !important; }
+
+/* Aksen Emas & Koral */
+.bg-amber-100 { background-color: #FEF3DC !important; }
+.text-amber-800 { color: #B4690E !important; }
+.bg-amber-600 { background-color: var(--warna-koral) !important; }
+
+/* Tab Aktif */
+.tab-active {
+  background: linear-gradient(135deg, var(--warna-magenta), var(--warna-koral)) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
 .flashcard-inner {
   transition: transform 0.5s;
   transform-style: preserve-3d;
 }
 .flipped {
   transform: rotateY(180deg);
-}.tab-active {
-  background-color: #4f46e5 !important;
-  color: #ffffff !important;
-  border-color: #4f46e5 !important;
 }

@@ -1,9 +1,9 @@
-// === DATA GAME 1: TEBAK KATA ACAK ===
+// === GAME 1: TEBAK KATA ACAK ===
 const soalAcak = [
-  { kata: "GAMIFIKASI", petunjuk: "Penerapan poin, lencana, atau misi agar belajar lebih seru" },
-  { kata: "FLASHCARD", petunjuk: "Kartu bolak-balik untuk melatih daya ingat cepat" },
-  { kata: "EVALUASI", petunjuk: "Proses mengukur pemahaman siswa lewat kuis atau tugas" },
-  { kata: "KOLABORASI", petunjuk: "Bekerja sama dalam diskusi atau proyek kelas" }
+  { kata: "BAGHDAD", petunjuk: "Ibu kota pusat ilmu pengetahuan Dinasti Abbasiyah" },
+  { kata: "CORDOBA", petunjuk: "Pusat peradaban Dinasti Umayyah di Andalusia (Spanyol)" },
+  { kata: "ALAZHAR", petunjuk: "Universitas tertua di Kairo warisan Dinasti Fatimiyah" },
+  { kata: "UTSMANI", petunjuk: "Dinasti besar di Turki yang menaklukkan Konstantinopel" }
 ];
 let idxScramble = 0;
 
@@ -40,12 +40,12 @@ function cekScramble() {
   }
 }
 
-// === DATA GAME 2: COCOKKAN PASANGAN ===
+// === GAME 2: COCOKKAN PASANGAN ===
 const pasanganData = [
-  { id: 1, istilah: "LMS", arti: "Sistem pengelola kelas digital" },
-  { id: 2, istilah: "Absensi", arti: "Bukti kehadiran harian siswa" },
-  { id: 3, istilah: "Poin XP", arti: "Skor penghargaan dari aktivitas belajar" },
-  { id: 4, istilah: "Modul", arti: "Bahan bacaan terstruktur per bab" }
+  { id: 1, istilah: "Abbasiyah", arti: "Baitul Hikmah & Al-Khawarizmi" },
+  { id: 2, istilah: "Ayyubiyah", arti: "Shalahuddin & Pembebasan Yerusalem" },
+  { id: 3, istilah: "Turki Utsmani", arti: "Muhammad al-Fatih (1453 M)" },
+  { id: 4, istilah: "Mughal", arti: "Peradaban Islam India & Taj Mahal" }
 ];
 
 let pilihIstilah = null;
@@ -56,7 +56,7 @@ function resetMatch() {
   pilihIstilah = null;
   cocokSelesai = [];
   artiTeracak = [...pasanganData].sort(() => Math.random() - 0.5);
-  document.getElementById("statusMatch").innerText = "Pilih 1 istilah di kiri, lalu klik pasangannya di kanan.";
+  document.getElementById("statusMatch").innerText = "Pilih 1 dinasti di kiri, lalu klik ciri khasnya di kanan.";
   renderMatch();
 }
 
@@ -89,14 +89,11 @@ function renderMatch() {
   }).join("");
 }
 
-function klikIstilah(id) {
-  pilihIstilah = id;
-  renderMatch();
-}
+function klikIstilah(id) { pilihIstilah = id; renderMatch(); }
 
 function klikArti(id) {
   if (!pilihIstilah) {
-    document.getElementById("statusMatch").innerText = "Pilih istilah di kolom kiri terlebih dahulu.";
+    document.getElementById("statusMatch").innerText = "Pilih dinasti di kolom kiri terlebih dahulu.";
     return;
   }
   const status = document.getElementById("statusMatch");
@@ -106,7 +103,7 @@ function klikArti(id) {
     if (cocokSelesai.length === pasanganData.length) {
       state.xp += 30;
       saveState();
-      status.innerText = "Semua pasangan cocok! Kamu mendapat bonus +30 XP 🏆";
+      status.innerText = "Semua pasangan cocok! Bonus +30 XP 🏆";
     } else {
       status.innerText = "Cocok! Lanjutkan ke pasangan berikutnya.";
     }

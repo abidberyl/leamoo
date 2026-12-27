@@ -1,4 +1,3 @@
-// === NAVIGASI SUB-TAB AKTIVITAS ===
 function switchSubAktivitas(subId) {
   document.querySelectorAll(".sub-aktivitas").forEach(el => el.classList.add("hidden"));
   document.querySelectorAll(".sub-btn").forEach(el => {
@@ -11,47 +10,24 @@ function switchSubAktivitas(subId) {
   aktif.classList.add("bg-indigo-600", "text-white");
 }
 
-// === 1. RUANG VIDEO & CATATAN PRIBADI ===
 function simpanCatatan() {
-  const teks = document.getElementById("catatanSiswa").value;
-  localStorage.setItem("leamoo_catatan", teks);
+  localStorage.setItem("leamoo_catatan", document.getElementById("catatanSiswa").value);
   const info = document.getElementById("statusCatatan");
-  info.innerText = "Catatan tersimpan otomatis! ✓";
+  info.innerText = "Catatan tersimpan! ✓";
   setTimeout(() => (info.innerText = ""), 2500);
 }
 
 function muatCatatan() {
-  const tersimpan = localStorage.getItem("leamoo_catatan") || "";
   const area = document.getElementById("catatanSiswa");
-  if (area) area.value = tersimpan;
+  if (area) area.value = localStorage.getItem("leamoo_catatan") || "";
 }
 
-// === 2. LINI MASA (TIMELINE) INTERAKTIF ===
+// === LINI MASA LINTAS DINASTI ===
 const dataTimeline = [
-  {
-    tahap: "Tahap 1",
-    judul: "Eksplorasi Materi",
-    ringkas: "Membaca modul dan menonton video pengantar untuk memahami konsep dasar.",
-    poin: "Tips: Catat istilah penting di menu Ruang Video & Catatan."
-  },
-  {
-    tahap: "Tahap 2",
-    judul: "Latihan Mandiri",
-    ringkas: "Menguji daya ingat dengan kartu Flashcards dan permainan edukatif.",
-    poin: "Tips: Ulangi kartu yang masih keliru minimal 2 kali."
-  },
-  {
-    tahap: "Tahap 3",
-    judul: "Analisis Kasus",
-    ringkas: "Menerapkan teori yang dipelajari untuk memecahkan skenario nyata.",
-    poin: "Tips: Pertimbangkan dampak jangka pendek dan jangka panjang."
-  },
-  {
-    tahap: "Tahap 4",
-    judul: "Evaluasi & Refleksi",
-    ringkas: "Mengerjakan kuis berpoin dan meninjau pencapaian XP belajar.",
-    poin: "Tips: Evaluasi bagian mana yang masih perlu diperdalam."
-  }
+  { tahap: "661–750 M", judul: "Dinasti Umayyah", ringkas: "Pusat pemerintahan di Damaskus, memperluas wilayah Islam hingga Afrika Utara dan Spanyol (Andalusia).", poin: "Warisan: Administrasi negara modern & Masjid Cordoba." },
+  { tahap: "750–1258 M", judul: "Dinasti Abbasiyah", ringkas: "Berpusat di Baghdad, menjadi mercusuar ilmu pengetahuan dunia selama 5 abad.", poin: "Warisan: Baitul Hikmah, Aljabar, & Kedokteran Modern." },
+  { tahap: "909–1517 M", judul: "Fatimiyah, Ayyubiyah & Mamluk", ringkas: "Masa penguatan pendidikan di Mesir, pembebasan Yerusalem, dan pertahanan dari invasi Mongol.", poin: "Warisan: Universitas Al-Azhar & Kemenangan Ain Jalut." },
+  { tahap: "1299–1924 M", judul: "Utsmani, Safawi & Mughal", ringkas: "Tiga imperium besar di Turki, Persia, dan India yang memadukan kekuatan militer, seni, dan diplomasi.", poin: "Warisan: Penaklukan Konstantinopel, Isfahan, & Taj Mahal." }
 ];
 
 function pilihTimeline(idx) {
@@ -73,44 +49,27 @@ function renderTimeline() {
   if (!wadah) return;
   wadah.innerHTML = dataTimeline.map((item, idx) => `
     <button onclick="pilihTimeline(${idx})" class="tl-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">
-      ${item.tahap}: ${item.judul}
+      ${item.tahap}
     </button>
   `).join("");
   pilihTimeline(0);
 }
 
-// === 3. SKENARIO / STUDI KASUS BERCABANG ===
+// === STUDI KASUS BERCABANG ===
 let kasusSelesai = false;
 const opsiKasus = [
-  {
-    teks: "A. Langsung mengerjakan kuis tanpa membaca modul agar cepat selesai.",
-    umpanBalik: "Kurang tepat. Tanpa memahami dasar konsepnya, risiko salah tinggi dan pemahaman tidak bertahan lama.",
-    terbaik: false
-  },
-  {
-    teks: "B. Membaca modul, mencatat poin inti, lalu berlatih lewat Flashcards sebelum kuis.",
-    umpanBalik: "Keputusan terbaik! Kombinasi membaca, mencatat, dan latihan aktif terbukti memperkuat ingatan. (+20 XP)",
-    terbaik: true
-  },
-  {
-    teks: "C. Hanya menghafal jawaban teman tanpa memahami alasannya.",
-    umpanBalik: "Kurang efektif. Saat soal dimodifikasi dalam studi kasus baru, kamu akan kesulitan menjawab.",
-    terbaik: false
-  }
+  { teks: "A. Menutup diri dari ilmu luar agar kemurnian budaya lokal terjaga.", umpanBalik: "Kurang tepat. Sejarah Abbasiyah menunjukkan bahwa menutup diri justru menghambat kemajuan sains.", terbaik: false },
+  { teks: "B. Menerjemahkan karya ilmiah lintas peradaban lalu mengembangkannya secara kritis (seperti Baitul Hikmah).", umpanBalik: "Tepat sekali! Keterbukaan intelektual yang selektif inilah yang melahirkan Zaman Keemasan Islam. (+20 XP)", terbaik: true },
+  { teks: "C. Hanya fokus pada ekspansi militer tanpa membangun lembaga pendidikan.", umpanBalik: "Kurang seimbang. Kekuatan militer tanpa peradaban ilmu tidak akan meninggalkan warisan jangka panjang.", terbaik: false }
 ];
 
 function pilihKasus(idx) {
   const pilihan = opsiKasus[idx];
   const hasil = document.getElementById("hasilKasus");
   hasil.classList.remove("hidden");
-
   if (pilihan.terbaik) {
     hasil.className = "mt-4 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-800";
-    if (!kasusSelesai) {
-      kasusSelesai = true;
-      state.xp += 20;
-      saveState();
-    }
+    if (!kasusSelesai) { kasusSelesai = true; state.xp += 20; saveState(); }
   } else {
     hasil.className = "mt-4 p-4 rounded-xl text-sm bg-amber-50 border border-amber-200 text-amber-800";
   }
@@ -121,28 +80,20 @@ function renderKasus() {
   const wadah = document.getElementById("opsiKasusBox");
   if (!wadah) return;
   wadah.innerHTML = opsiKasus.map((o, idx) => `
-    <button onclick="pilihKasus(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-sm transition">
-      ${o.teks}
-    </button>
+    <button onclick="pilihKasus(${idx})" class="w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-sm transition">${o.teks}</button>
   `).join("");
 }
 
-// === 4. TEKA-TEKI SILANG (TTS) INTERAKTIF 6x6 ===
+// === TTS 6x6 DINASTI ISLAM ===
 const ttsGrid = [
-  ["K", "U", "I", "S", null, null],
-  ["E", null, null, null, null, null],
-  ["L", "E", "A", "M", "O", "O"],
-  ["A", null, null, "I", null, null],
-  ["S", null, null, "S", null, null],
-  [null, null, null, "I", null, null]
+  ["M", "U", "G", "H", "A", "L"],
+  ["A", null, null, null, null, null],
+  ["M", "E", "S", "I", "R", null],
+  ["L", null, "Y", null, null, null],
+  ["U", null, "A", null, null, null],
+  ["K", null, "M", null, null, null]
 ];
-
-const ttsNomor = {
-  "0-0": "1/2",
-  "2-0": "3",
-  "2-3": "4"
-};
-
+const ttsNomor = { "0-0": "1/2", "2-0": "3", "2-2": "4" };
 let ttsSelesai = false;
 
 function renderTTS() {
@@ -159,10 +110,8 @@ function renderTTS() {
         html += `
           <div class="relative w-10 h-10 sm:w-12 sm:h-12">
             ${nomor ? `<span class="absolute top-0.5 left-1 text-[9px] font-bold text-indigo-600 pointer-events-none">${nomor}</span>` : ""}
-            <input id="tts-${r}-${c}" maxlength="1"
-              class="w-full h-full text-center font-bold uppercase text-base border-2 border-slate-300 rounded-lg bg-white focus:border-indigo-600 focus:outline-none" />
-          </div>
-        `;
+            <input id="tts-${r}-${c}" maxlength="1" class="w-full h-full text-center font-bold uppercase text-base border-2 border-slate-300 rounded-lg bg-white focus:border-indigo-600 focus:outline-none" />
+          </div>`;
       }
     }
   }
@@ -176,8 +125,7 @@ function cekTTS() {
       const target = ttsGrid[r][c];
       if (target !== null) {
         const input = document.getElementById(`tts-${r}-${c}`);
-        const val = input.value.trim().toUpperCase();
-        if (val === target) {
+        if (input.value.trim().toUpperCase() === target) {
           input.classList.remove("border-rose-400", "bg-rose-50");
           input.classList.add("border-emerald-500", "bg-emerald-50");
         } else {
@@ -191,12 +139,8 @@ function cekTTS() {
   const status = document.getElementById("statusTTS");
   if (benarSemua) {
     status.className = "text-sm font-semibold text-emerald-600 mt-3";
-    status.innerText = "Hebat! Semua kotak TTS benar! +35 XP 🎉";
-    if (!ttsSelesai) {
-      ttsSelesai = true;
-      state.xp += 35;
-      saveState();
-    }
+    status.innerText = "Hebat! Semua kotak TTS Dinasti Islam benar! +35 XP 🎉";
+    if (!ttsSelesai) { ttsSelesai = true; state.xp += 35; saveState(); }
   } else {
     status.className = "text-sm font-semibold text-rose-600 mt-3";
     status.innerText = "Masih ada kotak yang merah/kosong, periksa lagi petunjuknya!";

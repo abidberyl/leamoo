@@ -1,4 +1,4 @@
-let state = JSON.parse(localStorage.getItem("leamoo_state")) || {
+let state = JSON.parse(localStorage.getItem("leamoo_ski_v1")) || {
   role: "siswa",
   xp: 100,
   absenHariIni: false,

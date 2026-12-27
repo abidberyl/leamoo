@@ -252,3 +252,29 @@ function renderDaftarPPT() {
 
   if (daftar.length === 0) {
     wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada slide PPT yang diunggah oleh guru.</p>`;
+    return;
+  }
+
+  wadah.innerHTML = daftar.map(p => `
+    <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-1 rounded-md bg-orange-100 text-orange-700 text-[11px] font-extrabold">PPT</span>
+        <div>
+          <p class="text-sm font-bold text-slate-800">${p.judul}</p>
+          <p class="text-[11px] text-slate-500">${p.namaFile} • ${p.ukuran}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="${p.url}" ${p.tipe === "upload" ? `download="${p.namaFile}"` : `target="_blank"`}
+          class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+          ${p.tipe === "upload" ? "Unduh PPT" : "Buka Slide ↗"}
+        </a>
+        ${isGuru ? `<button onclick="hapusPPT(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Hapus</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  cekLogin();
+});

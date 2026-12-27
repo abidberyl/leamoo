@@ -1,11 +1,22 @@
 // === 1. SISTEM LOGIN EMAIL (SISWA & GURU) ===
 const KODE_GURU = "guru123";
 
+// Cegah error dari js/app.js lama yang masih mencari #roleBtn
+function pastikanKompatibilitasApp() {
+  if (!document.getElementById("roleBtn")) {
+    const dummy = document.createElement("span");
+    dummy.id = "roleBtn";
+    dummy.className = "hidden";
+    document.body.appendChild(dummy);
+  }
+}
+
 function ambilSesiUser() {
   return JSON.parse(localStorage.getItem("leamoo_user_v1")) || null;
 }
 
 function cekLogin() {
+  pastikanKompatibilitasApp();
   const user = ambilSesiUser();
   const overlay = document.getElementById("loginOverlay");
   const appShell = document.getElementById("appShell");
@@ -28,7 +39,7 @@ function pilihTabLogin(peran) {
 
   if (peran === "guru") {
     boxPass.classList.remove("hidden");
-    btnGuru.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white";
+    btnGuru.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white";
     btnSiswa.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600";
   } else {
     boxPass.classList.add("hidden");
@@ -56,7 +67,6 @@ function prosesLogin(e) {
   localStorage.setItem("leamoo_user_v1", JSON.stringify(user));
   localStorage.setItem("leamoo_nama", nama);
 
-  // Catat otomatis jika yang masuk adalah Siswa
   if (peran === "siswa") {
     catatLogSiswa(nama, email);
   }
@@ -71,28 +81,60 @@ function logoutUser() {
 }
 
 function terapkanPeranUser(user) {
-  if (typeof state !== "undefined") {
-    state.role = user.role;
-    saveState();
+  const isGuru = user.role === "guru";
+
+  // 1. Sinkronkan dengan state global app.js secara aman
+  try {
+    if (typeof state !== "undefined") {
+      state.role = user.role;
+      if (typeof saveState === "function") saveState();
+    }
+  } catch (err) {
+    console.warn("Sinkronisasi state:", err);
   }
 
+  // 2. Ubah identitas di Header
   const infoUser = document.getElementById("infoUserHeader");
   if (infoUser) {
     infoUser.innerHTML = `
       <span class="font-bold text-slate-800">${user.nama}</span>
-      <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${user.role === "guru" ? "bg-amber-100 text-amber-800" : "bg-indigo-50 text-indigo-700"}">
-        ${user.role === "guru" ? "Guru" : "Siswa"}
+      <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${isGuru ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-indigo-50 text-indigo-700 border border-indigo-200"}">
+        ${isGuru ? "👨‍🏫 Mode Guru" : "🎓 Mode Siswa"}
       </span>
     `;
   }
 
-  const isGuru = user.role === "guru";
+  // 3. Bedakan tampilan Banner & Tombol Absen antara Guru vs Siswa
+  const absenBtn = document.getElementById("absenBtn");
+  const banner = absenBtn ? absenBtn.closest("section") : null;
+  if (banner) {
+    const judulBanner = banner.querySelector("h2");
+    const descBanner = banner.querySelector("p");
+    if (isGuru) {
+      banner.className = "bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+      if (judulBanner) judulBanner.innerText = "Dashboard Guru Leamoo — Kelola Kelas SKI";
+      if (descBanner) descBanner.innerText = "Anda masuk sebagai Guru. Kelola modul materi, unggah PPT, dan pantau email siswa di bawah.";
+      if (absenBtn) absenBtn.classList.add("hidden");
+    } else {
+      banner.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+      if (judulBanner) judulBanner.innerText = `Selamat Datang, ${user.nama}!`;
+      if (descBanner) descBanner.innerText = "Pelajari modul SKI, unduh PPT, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
+      if (absenBtn) absenBtn.classList.remove("hidden");
+    }
+  }
+
+  // 4. Tampilkan / Sembunyikan semua panel khusus Guru
   document.querySelectorAll(".guru-only").forEach(el => {
     if (isGuru) el.classList.remove("hidden");
     else el.classList.add("hidden");
   });
 
-  if (typeof renderAll === "function") renderAll();
+  // 5. Render ulang seluruh komponen
+  try {
+    if (typeof renderAll === "function") renderAll();
+  } catch (err) {
+    console.warn("renderAll:", err);
+  }
   renderDaftarPPT();
   renderLogSiswa();
 }
@@ -117,12 +159,7 @@ function catatLogSiswa(nama, email) {
     daftar[indeks].terakhirMasuk = waktu;
     daftar[indeks].jumlahMasuk += 1;
   } else {
-    daftar.unshift({
-      nama,
-      email,
-      terakhirMasuk: waktu,
-      jumlahMasuk: 1
-    });
+    daftar.unshift({ nama, email, terakhirMasuk: waktu, jumlahMasuk: 1 });
   }
 
   localStorage.setItem("leamoo_log_siswa_v1", JSON.stringify(daftar));

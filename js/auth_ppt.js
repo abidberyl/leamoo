@@ -1,5 +1,5 @@
 // === 1. SISTEM LOGIN EMAIL (SISWA & GURU) ===
-const KODE_GURU = "guru123"; // Ubah kode akses guru di sini jika perlu
+const KODE_GURU = "guru123";
 
 function ambilSesiUser() {
   return JSON.parse(localStorage.getItem("leamoo_user_v1")) || null;
@@ -55,6 +55,12 @@ function prosesLogin(e) {
   const user = { nama, email, role: peran };
   localStorage.setItem("leamoo_user_v1", JSON.stringify(user));
   localStorage.setItem("leamoo_nama", nama);
+
+  // Catat otomatis jika yang masuk adalah Siswa
+  if (peran === "siswa") {
+    catatLogSiswa(nama, email);
+  }
+
   cekLogin();
 }
 
@@ -65,13 +71,11 @@ function logoutUser() {
 }
 
 function terapkanPeranUser(user) {
-  // Sinkronkan dengan state global app.js
   if (typeof state !== "undefined") {
     state.role = user.role;
     saveState();
   }
 
-  // Tampilkan info user di header
   const infoUser = document.getElementById("infoUserHeader");
   if (infoUser) {
     infoUser.innerHTML = `
@@ -82,7 +86,6 @@ function terapkanPeranUser(user) {
     `;
   }
 
-  // Kunci total semua elemen Dashboard Guru dari siswa
   const isGuru = user.role === "guru";
   document.querySelectorAll(".guru-only").forEach(el => {
     if (isGuru) el.classList.remove("hidden");
@@ -91,9 +94,76 @@ function terapkanPeranUser(user) {
 
   if (typeof renderAll === "function") renderAll();
   renderDaftarPPT();
+  renderLogSiswa();
 }
 
-// === 2. UPLOAD & LINK PPT DI MATERI ===
+// === 2. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
+function ambilLogSiswa() {
+  return JSON.parse(localStorage.getItem("leamoo_log_siswa_v1")) || [];
+}
+
+function catatLogSiswa(nama, email) {
+  const daftar = ambilLogSiswa();
+  const waktu = new Date().toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  const indeks = daftar.findIndex(s => s.email === email);
+  if (indeks !== -1) {
+    daftar[indeks].nama = nama;
+    daftar[indeks].terakhirMasuk = waktu;
+    daftar[indeks].jumlahMasuk += 1;
+  } else {
+    daftar.unshift({
+      nama,
+      email,
+      terakhirMasuk: waktu,
+      jumlahMasuk: 1
+    });
+  }
+
+  localStorage.setItem("leamoo_log_siswa_v1", JSON.stringify(daftar));
+}
+
+function resetLogSiswa() {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return;
+  if (!confirm("Hapus semua riwayat email siswa yang masuk?")) return;
+  localStorage.removeItem("leamoo_log_siswa_v1");
+  renderLogSiswa();
+}
+
+function renderLogSiswa() {
+  const wadah = document.getElementById("listLogSiswa");
+  const totalEl = document.getElementById("totalSiswaMasuk");
+  if (!wadah) return;
+
+  const daftar = ambilLogSiswa();
+  if (totalEl) totalEl.innerText = `${daftar.length} siswa`;
+
+  if (daftar.length === 0) {
+    wadah.innerHTML = `<p class="text-xs text-amber-800/70 italic">Belum ada email siswa yang terdeteksi masuk.</p>`;
+    return;
+  }
+
+  wadah.innerHTML = daftar.map((s, i) => `
+    <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <p class="text-xs font-bold text-slate-800">${i + 1}. ${s.nama}</p>
+        <p class="text-[11px] text-indigo-600 font-medium">${s.email}</p>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] text-slate-500">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">${s.jumlahMasuk}x masuk</span>
+        <span>• ${s.terakhirMasuk}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+// === 3. UPLOAD & LINK PPT DI MATERI ===
 function ambilDaftarPPT() {
   return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
 }
@@ -182,29 +252,3 @@ function renderDaftarPPT() {
 
   if (daftar.length === 0) {
     wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada slide PPT yang diunggah oleh guru.</p>`;
-    return;
-  }
-
-  wadah.innerHTML = daftar.map(p => `
-    <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="px-2 py-1 rounded-md bg-orange-100 text-orange-700 text-[11px] font-extrabold">PPT</span>
-        <div>
-          <p class="text-sm font-bold text-slate-800">${p.judul}</p>
-          <p class="text-[11px] text-slate-500">${p.namaFile} • ${p.ukuran}</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="${p.url}" ${p.tipe === "upload" ? `download="${p.namaFile}"` : `target="_blank"`}
-          class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
-          ${p.tipe === "upload" ? "Unduh PPT" : "Buka Slide ↗"}
-        </a>
-        ${isGuru ? `<button onclick="hapusPPT(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Hapus</button>` : ""}
-      </div>
-    </div>
-  `).join("");
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  cekLogin();
-});

@@ -1,0 +1,210 @@
+// === 1. SISTEM LOGIN EMAIL (SISWA & GURU) ===
+const KODE_GURU = "guru123"; // Ubah kode akses guru di sini jika perlu
+
+function ambilSesiUser() {
+  return JSON.parse(localStorage.getItem("leamoo_user_v1")) || null;
+}
+
+function cekLogin() {
+  const user = ambilSesiUser();
+  const overlay = document.getElementById("loginOverlay");
+  const appShell = document.getElementById("appShell");
+
+  if (!user) {
+    overlay.classList.remove("hidden");
+    appShell.classList.add("hidden");
+  } else {
+    overlay.classList.add("hidden");
+    appShell.classList.remove("hidden");
+    terapkanPeranUser(user);
+  }
+}
+
+function pilihTabLogin(peran) {
+  document.getElementById("loginRole").value = peran;
+  const boxPass = document.getElementById("boxPassGuru");
+  const btnSiswa = document.getElementById("tabLoginSiswa");
+  const btnGuru = document.getElementById("tabLoginGuru");
+
+  if (peran === "guru") {
+    boxPass.classList.remove("hidden");
+    btnGuru.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white";
+    btnSiswa.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600";
+  } else {
+    boxPass.classList.add("hidden");
+    btnSiswa.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white";
+    btnGuru.className = "flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600";
+  }
+}
+
+function prosesLogin(e) {
+  e.preventDefault();
+  const peran = document.getElementById("loginRole").value;
+  const nama = document.getElementById("loginNama").value.trim();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPassGuru").value.trim();
+
+  if (!nama || !email || !email.includes("@")) {
+    return alert("Masukkan nama lengkap dan alamat email yang valid.");
+  }
+
+  if (peran === "guru" && pass !== KODE_GURU) {
+    return alert("Kode Akses Guru salah! Akses Dashboard Guru ditolak.");
+  }
+
+  const user = { nama, email, role: peran };
+  localStorage.setItem("leamoo_user_v1", JSON.stringify(user));
+  localStorage.setItem("leamoo_nama", nama);
+  cekLogin();
+}
+
+function logoutUser() {
+  if (!confirm("Keluar dari akun Leamoo?")) return;
+  localStorage.removeItem("leamoo_user_v1");
+  location.reload();
+}
+
+function terapkanPeranUser(user) {
+  // Sinkronkan dengan state global app.js
+  if (typeof state !== "undefined") {
+    state.role = user.role;
+    saveState();
+  }
+
+  // Tampilkan info user di header
+  const infoUser = document.getElementById("infoUserHeader");
+  if (infoUser) {
+    infoUser.innerHTML = `
+      <span class="font-bold text-slate-800">${user.nama}</span>
+      <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${user.role === "guru" ? "bg-amber-100 text-amber-800" : "bg-indigo-50 text-indigo-700"}">
+        ${user.role === "guru" ? "Guru" : "Siswa"}
+      </span>
+    `;
+  }
+
+  // Kunci total semua elemen Dashboard Guru dari siswa
+  const isGuru = user.role === "guru";
+  document.querySelectorAll(".guru-only").forEach(el => {
+    if (isGuru) el.classList.remove("hidden");
+    else el.classList.add("hidden");
+  });
+
+  if (typeof renderAll === "function") renderAll();
+  renderDaftarPPT();
+}
+
+// === 2. UPLOAD & LINK PPT DI MATERI ===
+function ambilDaftarPPT() {
+  return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
+}
+
+function simpanDaftarPPT(data) {
+  try {
+    localStorage.setItem("leamoo_ppt_v1", JSON.stringify(data));
+    return true;
+  } catch (e) {
+    alert("Penyimpanan browser penuh! Gunakan file PPT di bawah 2 MB atau pakai tautan Google Slides / Canva.");
+    return false;
+  }
+}
+
+function unggahPPT() {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat mengunggah PPT.");
+
+  const judul = document.getElementById("judulPPT").value.trim();
+  const fileInput = document.getElementById("filePPT");
+  const file = fileInput.files[0];
+
+  if (!file) return alert("Pilih file PowerPoint (.ppt / .pptx) terlebih dahulu.");
+  if (file.size > 3 * 1024 * 1024) {
+    return alert("Ukuran PPT maksimal 3 MB. Untuk file besar, gunakan kolom Tautan Slide (Canva / Google Slides).");
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const daftar = ambilDaftarPPT();
+    daftar.unshift({
+      id: Date.now(),
+      judul: judul || file.name,
+      namaFile: file.name,
+      ukuran: (file.size / 1024).toFixed(0) + " KB",
+      tipe: "upload",
+      url: e.target.result
+    });
+    if (simpanDaftarPPT(daftar)) {
+      document.getElementById("judulPPT").value = "";
+      fileInput.value = "";
+      renderDaftarPPT();
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function tambahLinkPPT() {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat menambahkan tautan PPT.");
+
+  const judul = document.getElementById("judulLinkPPT").value.trim();
+  const url = document.getElementById("urlLinkPPT").value.trim();
+  if (!judul || !url) return alert("Isi judul dan tautan PPT (Canva / Google Slides).");
+
+  const daftar = ambilDaftarPPT();
+  daftar.unshift({
+    id: Date.now(),
+    judul,
+    namaFile: "Tautan Slide Online",
+    ukuran: "Online",
+    tipe: "link",
+    url
+  });
+  simpanDaftarPPT(daftar);
+  document.getElementById("judulLinkPPT").value = "";
+  document.getElementById("urlLinkPPT").value = "";
+  renderDaftarPPT();
+}
+
+function hapusPPT(id) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return;
+  const daftar = ambilDaftarPPT().filter(p => p.id !== id);
+  simpanDaftarPPT(daftar);
+  renderDaftarPPT();
+}
+
+function renderDaftarPPT() {
+  const wadah = document.getElementById("listPPT");
+  if (!wadah) return;
+
+  const user = ambilSesiUser();
+  const isGuru = user && user.role === "guru";
+  const daftar = ambilDaftarPPT();
+
+  if (daftar.length === 0) {
+    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada slide PPT yang diunggah oleh guru.</p>`;
+    return;
+  }
+
+  wadah.innerHTML = daftar.map(p => `
+    <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-1 rounded-md bg-orange-100 text-orange-700 text-[11px] font-extrabold">PPT</span>
+        <div>
+          <p class="text-sm font-bold text-slate-800">${p.judul}</p>
+          <p class="text-[11px] text-slate-500">${p.namaFile} • ${p.ukuran}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="${p.url}" ${p.tipe === "upload" ? `download="${p.namaFile}"` : `target="_blank"`}
+          class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+          ${p.tipe === "upload" ? "Unduh PPT" : "Buka Slide ↗"}
+        </a>
+        ${isGuru ? `<button onclick="hapusPPT(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Hapus</button>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  cekLogin();
+});

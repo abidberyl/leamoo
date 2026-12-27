@@ -3,331 +3,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leamoo — Web Pembelajaran Interaktif SKI</title>
+  <title>Leamoo — Dashboard Pembelajaran SKI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center">L</div>
-        <span class="text-xl font-bold text-indigo-700">Leamoo</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="xpBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">⚡ 100 XP</span>
-        <button id="roleBtn" onclick="toggleRole()" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
-          Mode: Siswa
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 py-6">
-    <!-- Banner -->
-    <section class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold">Ruang Belajar Leamoo — SKI</h1>
-        <p class="text-white/90 text-sm">Eksplorasi Sejarah Kebudayaan Islam (Dinasti Lintas Zaman) lewat modul, video, lini masa, TTS, diskusi, dan gamifikasi.</p>
-      </div>
-      <button id="absenBtn" onclick="absenHarian()" class="bg-white text-indigo-700 font-semibold px-4 py-2 rounded-xl text-sm hover:bg-indigo-50 transition">
-        Absen Hari Ini (+10 XP)
-      </button>
-    </section>
-
-    <!-- Panel Khusus Guru -->
-    <section id="panelGuru" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6">
-      <h2 class="font-bold text-amber-900 mb-3">Panel Guru: Tambah Materi Baru</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <input id="inputJudul" type="text" placeholder="Judul Materi" class="px-3 py-2 rounded-xl border text-sm bg-white" />
-        <input id="inputKategori" type="text" placeholder="Kategori (misal: Kelas XII)" class="px-3 py-2 rounded-xl border text-sm bg-white" />
-      </div>
-      <textarea id="inputIsi" rows="2" placeholder="Isi ringkas materi..." class="w-full px-3 py-2 rounded-xl border text-sm bg-white mb-3"></textarea>
-      <button onclick="tambahMateri()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 transition">
-        + Publikasikan Materi
-      </button>
-    </section>
-
-    <!-- Navigasi Tab Utama -->
-    <div class="flex gap-2 mb-6 overflow-x-auto pb-1">
-      <button id="btn-tab-materi" onclick="switchTab('tab-materi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Materi</button>
-      <button id="btn-tab-aktivitas" onclick="switchTab('tab-aktivitas')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Aktivitas & Media</button>
-      <button id="btn-tab-kuis" onclick="switchTab('tab-kuis')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Kuis Interaktif</button>
-      <button id="btn-tab-flashcards" onclick="switchTab('tab-flashcards')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Flashcards</button>
-      <button id="btn-tab-games" onclick="switchTab('tab-games')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Permainan</button>
-      <button id="btn-tab-gamifikasi" onclick="switchTab('tab-gamifikasi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Peringkat & Misi</button>
-      <button id="btn-tab-evaluasi" onclick="switchTab('tab-evaluasi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Tugas & Sertifikat</button>
-      <button id="btn-tab-diskusi" onclick="switchTab('tab-diskusi')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border whitespace-nowrap">Diskusi & PDF</button>
-    </div>
-
-    <!-- Tab Materi -->
-    <section id="tab-materi" class="tab-content grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div id="listMateri" class="contents"></div>
-    </section>
-
-    <!-- Tab Aktivitas & Media -->
-    <section id="tab-aktivitas" class="tab-content hidden space-y-5">
-      <div class="flex flex-wrap gap-2">
-        <button id="btn-sub-video" onclick="switchSubAktivitas('sub-video')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Video & Catatan</button>
-        <button id="btn-sub-timeline" onclick="switchSubAktivitas('sub-timeline')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Lini Masa</button>
-        <button id="btn-sub-kasus" onclick="switchSubAktivitas('sub-kasus')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Studi Kasus</button>
-        <button id="btn-sub-tts" onclick="switchSubAktivitas('sub-tts')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Teka-Teki Silang</button>
-      </div>
-
-      <!-- 1. Video & Catatan -->
-      <div id="sub-video" class="sub-aktivitas grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 class="font-bold text-slate-800 mb-3">Video Pembelajaran</h3>
-          <div class="aspect-video rounded-xl overflow-hidden bg-slate-900">
-            <iframe class="w-full h-full" src="https://www.youtube.com/embed/rfscVS0vtbw" title="Video Pembelajaran" frameborder="0" allowfullscreen></iframe>
-          </div>
-          <p class="text-xs text-slate-500 mt-2">Tautan video YouTube bisa diganti kapan saja di file index.html.</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
-          <h3 class="font-bold text-slate-800 mb-2">Catatan Pribadi Siswa</h3>
-          <textarea id="catatanSiswa" rows="8" placeholder="Tulis rangkuman atau pertanyaanmu sambil menonton video..." class="w-full flex-1 p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"></textarea>
-          <div class="flex items-center justify-between mt-3">
-            <span id="statusCatatan" class="text-xs font-semibold text-emerald-600"></span>
-            <button onclick="simpanCatatan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Simpan Catatan</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Lini Masa -->
-      <div id="sub-timeline" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
-        <h3 class="text-lg font-bold mb-1">Lini Masa Dinasti Islam</h3>
-        <p class="text-sm text-slate-500 mb-4">Klik setiap periode untuk melihat ringkasan sejarah dan warisan peradabannya.</p>
-        <div id="listTimeline" class="flex flex-wrap gap-2 mb-5"></div>
-        <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-100">
-          <span id="tlTahap" class="text-xs font-bold uppercase tracking-wider text-indigo-600"></span>
-          <h4 id="tlJudul" class="text-xl font-bold text-slate-900 mt-1"></h4>
-          <p id="tlRingkas" class="text-sm text-slate-700 mt-2"></p>
-          <p id="tlPoin" class="text-xs font-semibold text-indigo-700 mt-3"></p>
-        </div>
-      </div>
-
-      <!-- 3. Studi Kasus -->
-      <div id="sub-kasus" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700">Skenario Bercabang (+20 XP)</span>
-        <h3 class="text-lg font-bold mt-2">Studi Kasus: Strategi Kemajuan Peradaban</h3>
-        <p class="text-sm text-slate-600 mt-1 mb-4">Bayangkan kamu menjadi penasihat di masa kejayaan Islam. Kebijakan apa yang paling tepat untuk membangun peradaban ilmu yang berkelanjutan?</p>
-        <div id="opsiKasusBox" class="space-y-2.5"></div>
-        <div id="hasilKasus" class="hidden"></div>
-      </div>
-
-      <!-- 4. Teka-Teki Silang (TTS) -->
-      <div id="sub-tts" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Teka-Teki Silang (+35 XP)</span>
-        <h3 class="text-lg font-bold mt-2 mb-4">TTS Dinasti Islam</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <div>
-            <div id="papanTTS" class="grid grid-cols-6 gap-1.5 w-fit"></div>
-            <button onclick="cekTTS()" class="mt-4 px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek Jawaban TTS</button>
-            <p id="statusTTS"></p>
-          </div>
-          <div class="space-y-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div>
-              <p class="font-bold text-indigo-700 mb-1">Mendatar</p>
-              <ul class="space-y-1 text-slate-600">
-                <li><b>1.</b> Dinasti Islam di India pendiri Taj Mahal (6 huruf)</li>
-                <li><b>3.</b> Negeri pusat Dinasti Fatimiyah & Ayyubiyah (5 huruf)</li>
-              </ul>
-            </div>
-            <div>
-              <p class="font-bold text-indigo-700 mb-1">Menurun</p>
-              <ul class="space-y-1 text-slate-600">
-                <li><b>2.</b> Dinasti pengalah Mongol di Ain Jalut (6 huruf)</li>
-                <li><b>4.</b> Wilayah Damaskus pusat Dinasti Umayyah (4 huruf)</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab Kuis -->
-    <section id="tab-kuis" class="tab-content hidden space-y-4">
-      <div id="listKuis" class="space-y-4"></div>
-      <button onclick="cekKuis()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
-        Kumpulkan Jawaban
-      </button>
-      <p id="hasilKuis" class="text-sm text-emerald-700 font-medium"></p>
-    </section>
-
-    <!-- Tab Flashcards -->
-    <section id="tab-flashcards" class="tab-content hidden">
-      <div onclick="flipCard()" class="bg-white border-2 border-indigo-200 rounded-2xl p-10 text-center cursor-pointer hover:shadow-md transition">
-        <span id="flashcardLabel" class="text-xs font-bold text-indigo-500 tracking-wider">PERTANYAAN</span>
-        <p id="flashcardText" class="text-xl font-bold mt-3 text-slate-800"></p>
-        <p class="text-xs text-slate-400 mt-4">(Klik kartu untuk membalik)</p>
-      </div>
-      <div class="mt-4 flex justify-center">
-        <button onclick="nextCard()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
-          Kartu Berikutnya →
-        </button>
-      </div>
-    </section>
-
-    <!-- Tab Permainan -->
-    <section id="tab-games" class="tab-content hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700">Mini-Game 1 (+20 XP)</span>
-        <h3 class="text-lg font-bold mt-2">Susun Kata Acak</h3>
-        <p id="petunjukAcak" class="text-sm text-slate-500 mt-1"></p>
-        <div id="kataAcak" class="text-2xl font-extrabold tracking-widest text-indigo-700 my-4 bg-indigo-50 py-3 rounded-xl text-center"></div>
-        <div class="flex gap-2">
-          <input id="inputAcak" type="text" placeholder="Ketik jawaban di sini..." class="flex-1 px-4 py-2 rounded-xl border text-sm uppercase" />
-          <button onclick="cekScramble()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek</button>
-        </div>
-        <p id="statusAcak"></p>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Mini-Game 2 (+30 XP)</span>
-            <h3 class="text-lg font-bold mt-2">Cocokkan Dinasti & Ciri Khasnya</h3>
-          </div>
-          <button onclick="resetMatch()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
-            Acak Ulang
-          </button>
-        </div>
-        <p id="statusMatch" class="text-sm text-slate-500 mt-1 mb-4"></p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div id="kolomIstilah" class="space-y-2"></div>
-          <div id="kolomArti" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab Peringkat & Misi -->
-    <section id="tab-gamifikasi" class="tab-content hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Pangkat Saat Ini</span>
-            <h3 id="infoLevel" class="text-xl font-bold text-slate-900">Pemula (Lv. 1)</h3>
-          </div>
-          <span id="infoNextXp" class="text-xs font-semibold text-slate-500"></span>
-        </div>
-        <div class="w-full bg-slate-100 rounded-full h-3 mb-6">
-          <div id="barLevel" class="bg-indigo-600 h-3 rounded-full transition-all" style="width: 30%"></div>
-        </div>
-        <h4 class="text-sm font-bold text-slate-800 mb-3">Koleksi Lencana (Badges)</h4>
-        <div id="listBadges" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-          <h3 class="text-lg font-bold mb-3">Papan Peringkat Kelas</h3>
-          <div class="flex gap-2 mb-4">
-            <input id="inputNamaSiswa" type="text" placeholder="Ganti namamu di peringkat..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
-            <button onclick="simpanNamaSiswa()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Simpan</button>
-          </div>
-          <div id="listLeaderboard" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">Tantangan Cepat</span>
-          <h3 class="text-lg font-bold mt-2">Time Attack (60 Detik)</h3>
-          <p class="text-sm text-slate-500 mt-1 mb-4">Jawab 5 soal cepat sebelum waktu habis. Setiap jawaban benar bernilai +10 XP.</p>
-          <button onclick="mulaiTimeAttack()" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
-            Mulai Tantangan
-          </button>
-
-          <div id="areaTimeAttack" class="hidden mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="flex justify-between items-center mb-3">
-              <span class="text-xs font-bold text-slate-500">SISA WAKTU</span>
-              <span id="waktuTA" class="text-sm font-extrabold text-rose-600">60 detik</span>
-            </div>
-            <p id="soalTA" class="font-bold text-slate-800 mb-3"></p>
-            <div id="opsiTA" class="grid grid-cols-1 gap-2"></div>
-          </div>
-          <p id="hasilTA" class="text-sm font-bold text-emerald-600 mt-3"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab Tugas & Sertifikat -->
-    <section id="tab-evaluasi" class="tab-content hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700">Evaluasi Kelas</span>
-        <h3 class="text-lg font-bold mt-2">Pengumpulan Tugas</h3>
-        <p id="infoLinkForm" class="text-sm text-slate-600 mt-1 mb-4"></p>
-        <a id="btnBukaForm" href="#" target="_blank" class="hidden inline-block px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
-          Buka Form Pengumpulan Tugas ↗
-        </a>
-
-        <div id="panelFormGuru" class="hidden mt-5 pt-5 border-t border-slate-200">
-          <p class="text-xs font-bold text-amber-800 mb-2">Panel Guru: Tempel Tautan Google Form Tugas</p>
-          <div class="flex gap-2">
-            <input id="inputLinkForm" type="url" placeholder="https://forms.gle/..." class="flex-1 px-3 py-2 rounded-xl border text-sm" />
-            <button onclick="simpanLinkTugas()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">Simpan Link</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Penghargaan</span>
-        <h3 class="text-lg font-bold mt-2">Sertifikat Penyelesaian</h3>
-        <p id="progresSertifikat" class="text-sm text-slate-600 mt-1 mb-3"></p>
-        <div class="w-full bg-slate-100 rounded-full h-3 mb-5">
-          <div id="barSertifikat" class="bg-emerald-500 h-3 rounded-full transition-all" style="width: 0%"></div>
-        </div>
-        <button id="btnUnduhSertifikat" onclick="unduhSertifikat()" disabled>
-          🔒 Selesaikan Semua Modul untuk Membuka Sertifikat
-        </button>
-      </div>
-    </section>
-
-    <!-- Tab Diskusi & Upload PDF -->
-    <section id="tab-diskusi" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Kolom Kiri: Forum Diskusi -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col">
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 w-fit">Ruang Interaksi (+10 XP)</span>
-        <h3 class="text-lg font-bold mt-2 mb-3">Forum Diskusi Kelas</h3>
-        <textarea id="inputDiskusi" rows="3" placeholder="Tulis pertanyaan, pendapat, atau tanggapan tentang materi Dinasti Islam..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 mb-2"></textarea>
-        <button onclick="kirimDiskusi()" class="self-end px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition mb-5">
-          Kirim Komentar
-        </button>
-        <div id="listDiskusi" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Kolom Kanan: Upload & Daftar PDF -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+  <!-- === LAYAR LOGIN EMAIL (SISWA & GURU) === -->
+  <div id="loginOverlay" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-extrabold text-xl flex items-center justify-center">L</div>
         <div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">Berbagi Dokumen</span>
-          <h3 class="text-lg font-bold mt-2">Unggah File PDF (Maks. 2 MB)</h3>
-          <p class="text-xs text-slate-500 mt-0.5 mb-3">Cocok untuk mengunggah modul ringkas, LKPD, atau tugas dalam format PDF.</p>
-          <div class="space-y-2.5">
-            <input id="judulPDF" type="text" placeholder="Judul dokumen (misal: Rangkuman Dinasti Abbasiyah)" class="w-full px-3 py-2 rounded-xl border text-sm" />
-            <input id="filePDF" type="file" accept="application/pdf" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-            <button onclick="unggahPDF()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
-              + Unggah PDF
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-slate-200">
-          <p class="text-xs font-bold text-slate-700 mb-2">Atau Tempel Tautan PDF (Google Drive) untuk File Besar:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
-            <input id="judulLinkPDF" type="text" placeholder="Judul PDF" class="px-3 py-2 rounded-xl border text-xs" />
-            <input id="urlLinkPDF" type="url" placeholder="https://drive.google.com/..." class="px-3 py-2 rounded-xl border text-xs" />
-          </div>
-          <button onclick="tambahLinkPDF()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
-            + Tambah Tautan PDF
-          </button>
-        </div>
-
-        <div class="pt-4 border-t border-slate-200">
-          <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Dokumen PDF</h4>
-          <div id="listPDF" class="space-y-2.5"></div>
+          <h1 class="text-xl font-extrabold text-slate-900">Masuk ke Leamoo</h1>
+          <p class="text-xs text-slate-500">LMS Sejarah Kebudayaan Islam (SKI)</p>
         </div>
       </div>
-    </section>
-  </main>
+
+      <!-- Pilihan Peran -->
+      <div class="flex gap-2 mb-5">
+        <button type="button" id="tabLoginSiswa" onclick="pilihTabLogin('siswa')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Login Siswa</button>
+        <button type="button" id="tabLoginGuru" onclick="pilihTabLogin('guru')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Login Guru</button>
+      </div>
+
+      <form onsubmit="prosesLogin(event)" class="space-y-3.5">
+        <input type="hidden" id="loginRole" value="siswa" />
+        <div>
+          <label class="text-xs font-bold text-slate-700">Nama Lengkap</label>
+          <input id="loginNama" type="text" required placeholder="Contoh: Ahmad Fauzan" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-600" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Alamat Email</label>
+          <input id="loginEmail" type="email" required placeholder="nama@email.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-600" />
+        </div>
+        <div id="boxPassGuru" class="hidden">
+          <label class="text-xs font-bold text-amber-800">Kode Akses Dashboard Guru</label>
+          <input id="loginPassGuru" type="password" placeholder="Masukkan kode guru (default: guru123)" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/50 text-sm focus:outline-none focus:border-amber-600" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition">
+          Masuk Sekarang →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- === APLIKASI UTAMA (GAYA CANVAS LMS) === -->
+  <div id="appShell" class="hidden min-h-screen flex">
+
+    <!-- Sidebar Kiri Gelap (Gaya Canvas) -->
+    <aside class="hidden md:flex flex-col items-center w-20 bg-slate-800 text-slate-300 py-4 gap-3 sticky top-0 h-screen shrink-0">
+      <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-extrabold text-xl flex items-center justify-center mb-2">L</div>
+      <button onclick="switchTab('tab-materi')" class="w-14 py-2 rounded-xl hover:bg-slate-700 flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">📚</span><span>Dasbor</span>
+      </button>
+      <button onclick="switchTab('tab-aktivitas')" class="w-14 py-2 rounded-xl hover:bg-slate-700 flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">🎬</span><span>Media</span>
+      </button>
+      <button onclick="switchTab('tab-kuis')" class="w-14 py-2 rounded-xl hover:bg-slate-700 flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">📝</span><span>Kuis</span>
+      </button>
+      <button onclick="switchTab('tab-games')" class="w-14 py-2 rounded-xl hover:bg-slate-700 flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">⚔️</span><span>Game</span>
+      </button>
+      <button onclick="switchTab('tab-diskusi')" class="w-14 py-2 rounded-xl hover:bg-slate-700 flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">💬</span><span>Diskusi</span>
+      </button>
+      <button onclick="logoutUser()" class="mt-auto w-14 py-2 rounded-xl hover:bg-rose-600/80 text-rose-300 hover:text-white flex flex-col items-center text-[10px] font-semibold">
+        <span class="text-lg">🚪</span><span>Keluar</span>
+      </button>
+    </aside>
+
+    <!-- Area Konten + Sidebar Kanan -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header Atas -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-10 px-5 py-3 flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-800">Dashboard</h1>
+          <p class="text-xs text-slate-500">Sejarah Kebudayaan Islam — Dinasti Lintas Zaman</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="xpBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">⚡ 100 XP</span>
+          <div id="infoUserHeader" class="flex items-center gap-2 text-xs"></div>
+          <button onclick="logoutUser()" class="md:hidden text-xs font-bold text-rose-600 px-2.5 py-1 rounded-lg bg-rose-50">Keluar</button>
+        </div>
+      </header>
+
+      <div class="flex-1 max-w-7xl w-full mx-auto px-5 py-6 flex flex-col xl:flex-row gap-6">
+        <!-- Kolom Utama (Tengah) -->
+        <main class="flex-1 min-w-0">
+          <!-- Banner Absen -->
+          <section class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold">Ruang Belajar Leamoo — SKI</h2>
+              <p class="text-white/90 text-xs">Pelajari modul, unduh PPT, kerjakan kuis HOTS, dan taklukkan Arena RPG.</p>
+            </div>
+            <button id="absenBtn" onclick="absenHarian()" class="bg-white text-indigo-700 font-bold px-4 py-2 rounded-xl text-xs hover:bg-indigo-50 transition shrink-0">
+              Absen Hari Ini (+10 XP)
+            </button>
+          </section>
+
+          <!-- === DASHBOARD KHUSUS GURU (TERKUNCI DARI SISWA) === -->
+          <section id="panelGuru" class="guru-only hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6 space-y-5">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-200 text-amber-900">Dashboard Guru (Privat)</span>
+              <h2 class="font-bold text-amber-950 text-base mt-2 mb-3">1. Tambah Modul Materi Baru</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2.5">
+                <input id="inputJudul" type="text" placeholder="Judul Materi" class="px-3 py-2 rounded-xl border text-sm bg-white" />
+                <input id="inputKategori" type="text" placeholder="Kategori (misal: Kelas XII)" class="px-3 py-2 rounded-xl border text-sm bg-white" />
+              </div>
+              <textarea id="inputIsi" rows="2" placeholder="Isi ringkas materi..." class="w-full px-3 py-2 rounded-xl border text-sm bg-white mb-2.5"></textarea>
+              <button onclick="tambahMateri()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+                + Publikasikan Materi
+              </button>
+            </div>
+
+            <!-- Upload PPT Khusus Guru -->
+            <div class="pt-4 border-t border-amber-200">
+              <h2 class="font-bold text-amber-950 text-base mb-2">2. Unggah Slide PowerPoint (PPT / PPTX)</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+                <input id="judulPPT" type="text" placeholder="Judul Slide PPT (misal: PPT Dinasti Abbasiyah)" class="px-3 py-2 rounded-xl border text-xs bg-white" />
+                <input id="filePPT" type="file" accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="text-xs bg-white p-1.5 rounded-xl border" />
+              </div>
+              <button onclick="unggahPPT()" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition mb-3">
+                + Unggah File PPT (Maks. 3 MB)
+              </button>
+
+              <p class="text-[11px] font-bold text-amber-900 mb-1.5">Atau Tempel Tautan Slide (Canva / Google Slides):</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+                <input id="judulLinkPPT" type="text" placeholder="Judul Slide Online" class="px-3 py-2 rounded-xl border text-xs bg-white" />
+                <input id="urlLinkPPT" type="url" placeholder="https://www.canva.com/... atau docs.google.com/..." class="px-3 py-2 rounded-xl border text-xs bg-white" />
+              </div>
+              <button onclick="tambahLinkPPT()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                + Tambah Tautan Slide
+              </button>
+            </div>
+          </section>
+
+          <!-- Navigasi Tab -->
+          <div class="flex gap-2 mb-5 overflow-x-auto pb-1">
+            <button id="btn-tab-materi" onclick="switchTab('tab-materi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Materi & PPT</button>
+            <button id="btn-tab-aktivitas" onclick="switchTab('tab-aktivitas')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Aktivitas & TTS</button>
+            <button id="btn-tab-kuis" onclick="switchTab('tab-kuis')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Kuis (20 Soal)</button>
+            <button id="btn-tab-flashcards" onclick="switchTab('tab-flashcards')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Flashcards</button>
+            <button id="btn-tab-games" onclick="switchTab('tab-games')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Permainan & RPG</button>
+            <button id="btn-tab-gamifikasi" onclick="switchTab('tab-gamifikasi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Peringkat & Misi</button>
+            <button id="btn-tab-evaluasi" onclick="switchTab('tab-evaluasi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Tugas & Sertifikat</button>
+            <button id="btn-tab-diskusi" onclick="switchTab('tab-diskusi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border whitespace-nowrap">Diskusi & PDF</button>
+          </div>
+
+          <!-- Tab Materi & PPT -->
+          <section id="tab-materi" class="tab-content space-y-6">
+            <!-- Daftar Slide PPT -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-sm font-extrabold text-slate-800 mb-3">📊 Slide Presentasi (PPT) Materi SKI</h3>
+              <div id="listPPT" class="space-y-2.5"></div>
+            </div>
+            <!-- Grid Kartu Modul -->
+            <div id="listMateri" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </section>
+
+          <!-- Tab Aktivitas & Media -->
+          <section id="tab-aktivitas" class="tab-content hidden space-y-5">
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-sub-video" onclick="switchSubAktivitas('sub-video')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Video & Catatan</button>
+              <button id="btn-sub-timeline" onclick="switchSubAktivitas('sub-timeline')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Lini Masa</button>
+              <button id="btn-sub-kasus" onclick="switchSubAktivitas('sub-kasus')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">Studi Kasus</button>
+              <button id="btn-sub-tts" onclick="switchSubAktivitas('sub-tts')" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold">TTS HOTS 10×10</button>
+            </div>
+
+            <div id="sub-video" class="sub-aktivitas grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <h3 class="font-bold text-slate-800 mb-3">Video Pembelajaran</h3>
+                <div class="aspect-video rounded-xl overflow-hidden bg-slate-900">
+                  <iframe class="w-full h-full" src="https://www.youtube.com/embed/rfscVS0vtbw" title="Video Pembelajaran" frameborder="0" allowfullscreen></iframe>
+                </div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
+                <h3 class="font-bold text-slate-800 mb-2">Catatan Pribadi Siswa</h3>
+                <textarea id="catatanSiswa" rows="8" placeholder="Tulis rangkuman atau pertanyaanmu..." class="w-full flex-1 p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex items-center justify-between mt-3">
+                  <span id="statusCatatan" class="text-xs font-semibold text-emerald-600"></span>
+                  <button onclick="simpanCatatan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Simpan Catatan</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="sub-timeline" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+              <h3 class="text-lg font-bold mb-1">Lini Masa Dinasti Islam</h3>
+              <p class="text-sm text-slate-500 mb-4">Klik setiap periode untuk melihat ringkasan sejarah dan warisan peradabannya.</p>
+              <div id="listTimeline" class="flex flex-wrap gap-2 mb-5"></div>
+              <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-100">
+                <span id="tlTahap" class="text-xs font-bold uppercase tracking-wider text-indigo-600"></span>
+                <h4 id="tlJudul" class="text-xl font-bold text-slate-900 mt-1"></h4>
+                <p id="tlRingkas" class="text-sm text-slate-700 mt-2"></p>
+                <p id="tlPoin" class="text-xs font-semibold text-indigo-700 mt-3"></p>
+              </div>
+            </div>
+
+            <div id="sub-kasus" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700">Skenario Bercabang (+20 XP)</span>
+              <h3 class="text-lg font-bold mt-2">Studi Kasus: Strategi Kemajuan Peradaban</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">Bayangkan kamu menjadi penasihat di masa kejayaan Islam. Kebijakan apa yang paling tepat untuk membangun peradaban ilmu yang berkelanjutan?</p>
+              <div id="opsiKasusBox" class="space-y-2.5"></div>
+              <div id="hasilKasus" class="hidden"></div>
+            </div>
+
+            <div id="sub-tts" class="sub-aktivitas hidden bg-white rounded-2xl border border-slate-200 p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Teka-Teki Silang HOTS (+50 XP)</span>
+              <h3 class="text-lg font-bold mt-2 mb-4">TTS Dinasti Islam (Penalaran SMA)</h3>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <div class="overflow-x-auto pb-2">
+                  <div id="papanTTS" class="grid grid-cols-10 gap-1 w-fit"></div>
+                  <button onclick="cekTTS()" class="mt-4 px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek Jawaban TTS</button>
+                  <p id="statusTTS"></p>
+                </div>
+                <div class="space-y-4 text-xs sm:text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <div>
+                    <p class="font-bold text-indigo-700 mb-1.5">Mendatar</p>
+                    <ul class="space-y-1.5 text-slate-600">
+                      <li><b>1.</b> Dinasti yang mentransformasi dunia Islam menjadi pusat sains melalui gerakan penerjemahan di Baitul Hikmah (9 huruf)</li>
+                      <li><b>3.</b> Pertempuran penentu tahun 1260 M ketika pasukan Mamluk mematahkan laju invasi bangsa Mongol (8 huruf, tanpa spasi)</li>
+                      <li><b>7.</b> Kesultanan maritim pertama di ujung barat Nusantara yang menjadi gerbang awal penyebaran Islam abad ke-13 (5 huruf)</li>
+                      <li><b>8.</b> Gelar pemimpin tertinggi umat Islam pasca wafatnya Rasulullah SAW yang awalnya dipilih melalui prinsip syura (8 huruf)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p class="font-bold text-indigo-700 mb-1.5">Menurun</p>
+                    <ul class="space-y-1.5 text-slate-600">
+                      <li><b>1.</b> Wilayah di Semenanjung Iberia tempat Abdurrahman ad-Dakhil menghidupkan peradaban Bani Umayyah di Eropa (9 huruf)</li>
+                      <li><b>2.</b> Dinasti besar di Persia yang menjadikan kota Isfahan sebagai pusat arsitektur, seni, dan filsafat Islam (6 huruf)</li>
+                      <li><b>4.</b> Imperium lintas benua yang mengakhiri era Bizantium lewat penaklukan Konstantinopel pada 1453 M (7 huruf)</li>
+                      <li><b>5.</b> Nama belakang dokter &amp; filsuf Muslim penulis kitab <i>Al-Qanun fi al-Tibb</i> rujukan kedokteran Eropa (4 huruf)</li>
+                      <li><b>6.</b> Kesultanan Islam pertama di Pulau Jawa yang memadukan kekuatan maritim dengan dakwah kultural Wali Songo (5 huruf)</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab Kuis -->
+          <section id="tab-kuis" class="tab-content hidden space-y-4">
+            <div id="listKuis" class="space-y-4"></div>
+            <button onclick="cekKuis()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+              Kumpulkan Jawaban
+            </button>
+            <p id="hasilKuis" class="text-sm text-emerald-700 font-medium"></p>
+          </section>
+
+          <!-- Tab Flashcards -->
+          <section id="tab-flashcards" class="tab-content hidden">
+            <div onclick="flipCard()" class="bg-white border-2 border-indigo-200 rounded-2xl p-10 text-center cursor-pointer hover:shadow-md transition">
+              <span id="flashcardLabel" class="text-xs font-bold text-indigo-500 tracking-wider">PERTANYAAN</span>
+              <p id="flashcardText" class="text-xl font-bold mt-3 text-slate-800"></p>
+              <p class="text-xs text-slate-400 mt-4">(Klik kartu untuk membalik)</p>
+            </div>
+            <div class="mt-4 flex justify-center">
+              <button onclick="nextCard()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+                Kartu Berikutnya →
+              </button>
+            </div>
+          </section>
+
+          <!-- Tab Permainan & RPG -->
+          <section id="tab-games" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 text-white rounded-2xl border border-slate-700 p-6 shadow-lg">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300">RPG Battle (+60 XP)</span>
+                  <h3 class="text-xl font-extrabold mt-2">⚔️ Arena Pertahanan Peradaban</h3>
+                </div>
+                <span id="rpgCombo" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300">🔥 Combo x0</span>
+              </div>
+
+              <div id="rpgStartScreen" class="py-6 text-center space-y-3">
+                <p class="text-sm text-slate-300 max-w-lg mx-auto">Kalahkan 3 Boss sejarah secara beruntun! Jawab pertanyaan sebelum timer habis untuk menyerang, kumpulkan Combo Critical, dan aktifkan Skill Ultimate.</p>
+                <button onclick="mulaiRPG()" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm hover:bg-amber-400 transition">
+                  ▶ Mulai Pertarungan
+                </button>
+              </div>
+
+              <div id="rpgBattleArea" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>🛡️ Kesatria Ilmu (Kamu)</span>
+                      <span id="rpgPlayerHpText" class="text-emerald-400">100 / 100 HP</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5 mb-2">
+                      <div id="rpgPlayerBar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: 100%"></div>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-amber-300 mb-1">
+                      <span>⚡ Energi Skill Ultimate</span>
+                      <span id="rpgEnergiText">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-1.5">
+                      <div id="rpgEnergiBar" class="bg-amber-400 h-1.5 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <span id="rpgStageLabel" class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">Stage 1</span>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span id="rpgBossNama">🌪️ Bayangan Disintegrasi</span>
+                      <span id="rpgBossHpText" class="text-rose-400">60 / 60 HP</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5">
+                      <div id="rpgBossBar" class="bg-rose-500 h-2.5 rounded-full transition-all" style="width: 100%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex gap-2">
+                    <button id="btnUltiSerang" onclick="pakaiUltiSerang()" disabled>⚡ Ulti: Cahaya Baitul Hikmah (-35 HP Boss)</button>
+                    <button id="btnUltiHeal" onclick="pakaiUltiHeal()" disabled>💚 Skill: Perisai Syura (+25 HP)</button>
+                  </div>
+                  <span id="rpgTimer" class="text-sm font-extrabold text-amber-400">⏱️ 15s</span>
+                </div>
+
+                <p id="rpgLog" class="text-xs font-semibold text-amber-200 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700"></p>
+
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+                  <p id="rpgPertanyaan" class="text-sm font-bold text-white mb-3"></p>
+                  <div id="rpgOpsi" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+              </div>
+
+              <div id="rpgEndScreen" class="hidden py-6 text-center space-y-3">
+                <h4 id="rpgEndTitle" class="text-xl font-extrabold text-amber-400"></h4>
+                <p id="rpgEndDesc" class="text-sm text-slate-300"></p>
+                <button onclick="mulaiRPG()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition">🔄 Main Lagi</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700">Mini-Game 1 (+20 XP)</span>
+              <h3 class="text-lg font-bold mt-2">Susun Kata Acak</h3>
+              <p id="petunjukAcak" class="text-sm text-slate-500 mt-1"></p>
+              <div id="kataAcak" class="text-2xl font-extrabold tracking-widest text-indigo-700 my-4 bg-indigo-50 py-3 rounded-xl text-center"></div>
+              <div class="flex gap-2">
+                <input id="inputAcak" type="text" placeholder="Ketik jawaban di sini..." class="flex-1 px-4 py-2 rounded-xl border text-sm uppercase" />
+                <button onclick="cekScramble()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">Cek</button>
+              </div>
+              <p id="statusAcak"></p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Mini-Game 2 (+30 XP)</span>
+                  <h3 class="text-lg font-bold mt-2">Cocokkan Dinasti & Ciri Khasnya</h3>
+                </div>
+                <button onclick="resetMatch()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition">Acak Ulang</button>
+              </div>
+              <p id="statusMatch" class="text-sm text-slate-500 mt-1 mb-4"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div id="kolomIstilah" class="space-y-2"></div>
+                <div id="kolomArti" class="space-y-2"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab Peringkat & Misi -->
+          <section id="tab-gamifikasi" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Pangkat Saat Ini</span>
+                  <h3 id="infoLevel" class="text-xl font-bold text-slate-900">Pemula (Lv. 1)</h3>
+                </div>
+                <span id="infoNextXp" class="text-xs font-semibold text-slate-500"></span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-3 mb-6">
+                <div id="barLevel" class="bg-indigo-600 h-3 rounded-full transition-all" style="width: 30%"></div>
+              </div>
+              <h4 class="text-sm font-bold text-slate-800 mb-3">Koleksi Lencana (Badges)</h4>
+              <div id="listBadges" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <h3 class="text-lg font-bold mb-3">Papan Peringkat Kelas</h3>
+                <div class="flex gap-2 mb-4">
+                  <input id="inputNamaSiswa" type="text" placeholder="Ganti namamu di peringkat..." class="flex-1 px-3 py-2 rounded-xl border text-xs" />
+                  <button onclick="simpanNamaSiswa()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Simpan</button>
+                </div>
+                <div id="listLeaderboard" class="space-y-2"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">Tantangan Cepat</span>
+                <h3 class="text-lg font-bold mt-2">Time Attack (60 Detik)</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">Jawab 5 soal cepat sebelum waktu habis (+10 XP/soal).</p>
+                <button onclick="mulaiTimeAttack()" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">Mulai Tantangan</button>
+                <div id="areaTimeAttack" class="hidden mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-bold text-slate-500">SISA WAKTU</span>
+                    <span id="waktuTA" class="text-sm font-extrabold text-rose-600">60 detik</span>
+                  </div>
+                  <p id="soalTA" class="font-bold text-slate-800 mb-3"></p>
+                  <div id="opsiTA" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <p id="hasilTA" class="text-sm font-bold text-emerald-600 mt-3"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab Tugas & Sertifikat -->
+          <section id="tab-evaluasi" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700">Evaluasi Kelas</span>
+              <h3 class="text-lg font-bold mt-2">Pengumpulan Tugas</h3>
+              <p id="infoLinkForm" class="text-sm text-slate-600 mt-1 mb-4"></p>
+              <a id="btnBukaForm" href="#" target="_blank" class="hidden inline-block px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+                Buka Form Pengumpulan Tugas ↗
+              </a>
+              <div id="panelFormGuru" class="guru-only hidden mt-5 pt-5 border-t border-slate-200">
+                <p class="text-xs font-bold text-amber-800 mb-2">Panel Guru: Tempel Tautan Google Form Tugas</p>
+                <div class="flex gap-2">
+                  <input id="inputLinkForm" type="url" placeholder="https://forms.gle/..." class="flex-1 px-3 py-2 rounded-xl border text-sm" />
+                  <button onclick="simpanLinkTugas()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">Simpan Link</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700">Penghargaan</span>
+              <h3 class="text-lg font-bold mt-2">Sertifikat Penyelesaian</h3>
+              <p id="progresSertifikat" class="text-sm text-slate-600 mt-1 mb-3"></p>
+              <div class="w-full bg-slate-100 rounded-full h-3 mb-5">
+                <div id="barSertifikat" class="bg-emerald-500 h-3 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+              <button id="btnUnduhSertifikat" onclick="unduhSertifikat()" disabled>🔒 Selesaikan Semua Modul untuk Membuka Sertifikat</button>
+            </div>
+          </section>
+
+          <!-- Tab Diskusi & PDF -->
+          <section id="tab-diskusi" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 w-fit">Ruang Interaksi (+10 XP)</span>
+              <h3 class="text-lg font-bold mt-2 mb-3">Forum Diskusi Kelas</h3>
+              <textarea id="inputDiskusi" rows="3" placeholder="Tulis pertanyaan atau pendapat..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 mb-2"></textarea>
+              <button onclick="kirimDiskusi()" class="self-end px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition mb-5">Kirim Komentar</button>
+              <div id="listDiskusi" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+              <div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">Berbagi Dokumen</span>
+                <h3 class="text-lg font-bold mt-2">Unggah File PDF (Maks. 2 MB)</h3>
+                <div class="space-y-2.5 mt-3">
+                  <input id="judulPDF" type="text" placeholder="Judul dokumen PDF" class="w-full px-3 py-2 rounded-xl border text-sm" />
+                  <input id="filePDF" type="file" accept="application/pdf" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700" />
+                  <button onclick="unggahPDF()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">+ Unggah PDF</button>
+                </div>
+              </div>
+              <div class="pt-4 border-t border-slate-200">
+                <p class="text-xs font-bold text-slate-700 mb-2">Atau Tempel Tautan PDF (Google Drive):</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+                  <input id="judulLinkPDF" type="text" placeholder="Judul PDF" class="px-3 py-2 rounded-xl border text-xs" />
+                  <input id="urlLinkPDF" type="url" placeholder="https://drive.google.com/..." class="px-3 py-2 rounded-xl border text-xs" />
+                </div>
+                <button onclick="tambahLinkPDF()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">+ Tambah Tautan PDF</button>
+              </div>
+              <div class="pt-4 border-t border-slate-200">
+                <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Dokumen PDF</h4>
+                <div id="listPDF" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Sidebar Kanan (To Do & Umpan Balik Gaya Canvas) -->
+        <aside class="w-full xl:w-72 shrink-0 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-2 mb-3">To Do</h3>
+            <ul class="space-y-3 text-xs">
+              <li class="flex items-start gap-2.5 cursor-pointer hover:text-indigo-600" onclick="switchTab('tab-kuis')">
+                <span>📝</span>
+                <div>
+                  <p class="font-bold text-slate-800">Kuis HOTS Dinasti Islam (20 Soal)</p>
+                  <p class="text-slate-400">SKI SMA • +100 poin</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5 cursor-pointer hover:text-indigo-600" onclick="switchTab('tab-aktivitas'); switchSubAktivitas('sub-tts');">
+                <span>🧩</span>
+                <div>
+                  <p class="font-bold text-slate-800">Teka-Teki Silang 10×10</p>
+                  <p class="text-slate-400">Penalaran SMA • +50 XP</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2.5 cursor-pointer hover:text-indigo-600" onclick="switchTab('tab-games')">
+                <span>⚔️</span>
+                <div>
+                  <p class="font-bold text-slate-800">Arena RPG Pertahanan Peradaban</p>
+                  <p class="text-slate-400">3 Boss Stage • +60 XP</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-2 mb-3">Umpan Balik Terkini</h3>
+            <ul class="space-y-2.5 text-xs text-slate-600">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <div>
+                  <p class="font-bold text-slate-800">Modul 1–6 SKI Aktif</p>
+                  <p class="text-slate-400">Khulafaur Rasyidin s/d Nusantara</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <div>
+                  <p class="font-bold text-slate-800">Slide PPT &amp; PDF Siap Unduh</p>
+                  <p class="text-slate-400">Cek tab Materi &amp; Diskusi</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
 
   <script src="js/materi.js"></script>
   <script src="js/kuis.js"></script>
@@ -337,5 +535,7 @@
   <script src="js/gamifikasi.js"></script>
   <script src="js/evaluasi.js"></script>
   <script src="js/diskusi.js"></script>
+  <script src="js/rpg_game.js"></script>
+  <script src="js/auth_ppt.js"></script>
 </body>
 </html>

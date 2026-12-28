@@ -122,7 +122,7 @@ function terapkanPeranUser(user) {
     } else {
       banner.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = `Selamat Datang, ${user.nama}!`;
-      if (descBanner) descBanner.innerText = "Pelajari pertemuan SKI yang dibuka guru, unggah lampiran, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
+      if (descBanner) descBanner.innerText = "Pelajari pertemuan SKI yang dibuka guru, unduh materi tambahan, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
       if (absenBtn) absenBtn.classList.remove("hidden");
     }
   }
@@ -141,6 +141,16 @@ function terapkanPeranUser(user) {
   renderKontrolMateriGuru();
   renderDaftarPPT();
   renderLogSiswa();
+
+  if (typeof renderDiskusi === "function") renderDiskusi();
+  if (typeof renderDaftarPDF === "function") renderDaftarPDF();
+  if (typeof renderEvaluasi === "function") renderEvaluasi();
+  if (typeof terapkanKunciFlashcards === "function") terapkanKunciFlashcards();
+  if (typeof renderGamifikasi === "function") renderGamifikasi();
+  if (typeof renderKontrolGuruRPG === "function") renderKontrolGuruRPG();
+  if (typeof renderMiniGames === "function") renderMiniGames();
+  if (typeof renderKuis15 === "function") renderKuis15();
+  if (typeof renderStudiKasusTabAktivitas === "function") renderStudiKasusTabAktivitas();
 }
 
 // === 2. KONTROL BUKA & TUTUP MATERI (KHUSUS DASHBOARD GURU) ===
@@ -233,7 +243,7 @@ function renderKontrolMateriGuru() {
   }).join("");
 }
 
-// === 3. LAMPIRAN PDF / CANVA / LINK PER KARTU MATERI ===
+// === 3. LAMPIRAN PDF / CANVA / LINK (UPLOAD KHUSUS GURU, SISWA HANYA MELIHAT/UNDUH) ===
 function ambilSemuaLampiran() {
   return JSON.parse(localStorage.getItem(KEY_LAMPIRAN)) || {};
 }
@@ -256,7 +266,7 @@ function buatModalLampiran() {
       <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 my-8">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">📎 Upload PDF / Canva / Link</h3>
+            <h3 class="text-base font-extrabold text-slate-900">📎 Upload PDF / Canva / Link (Guru)</h3>
             <p id="subjudulLampiran" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
           <button onclick="tutupModalLampiran()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200">✕</button>
@@ -267,7 +277,7 @@ function buatModalLampiran() {
 
           <div>
             <label class="font-bold text-slate-700">Judul Lampiran (Opsional)</label>
-            <input id="lampiranJudul" type="text" placeholder="Contoh: Resume Minggu 1 / Poster Canva / Tugas PDF" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input id="lampiranJudul" type="text" placeholder="Contoh: Modul PDF Minggu 1 / Slide Canva / Video" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
           </div>
 
           <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200">
@@ -298,12 +308,12 @@ function buatModalLampiran() {
 
 function bukaModalLampiran(materiId) {
   const user = ambilSesiUser();
-  const daftar = ambilPertemuan();
-  const m = daftar.find(item => item.id === materiId);
-  if (m && m.terkunci && (!user || user.role !== "guru")) {
-    return alert("Materi ini sedang ditutup oleh Guru.");
+  if (!user || user.role !== "guru") {
+    return alert("Hanya Guru yang dapat mengunggah PDF, Canva, atau Link.");
   }
 
+  const daftar = ambilPertemuan();
+  const m = daftar.find(item => item.id === materiId);
   document.getElementById("lampiranMateriId").value = materiId;
   document.getElementById("subjudulLampiran").innerText = m ? `${m.minggu ? m.minggu + " — " : ""}${m.judul}` : "";
   document.getElementById("lampiranJudul").value = "";
@@ -320,6 +330,9 @@ function tutupModalLampiran() {
 
 async function simpanLampiranMateri(e) {
   e.preventDefault();
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat mengunggah lampiran.");
+
   const materiId = document.getElementById("lampiranMateriId").value;
   const judulInput = document.getElementById("lampiranJudul").value.trim();
   const filePDF = document.getElementById("lampiranFilePDF").files[0];
@@ -330,8 +343,6 @@ async function simpanLampiranMateri(e) {
     return alert("Isi minimal satu lampiran: upload PDF, link Canva, atau link lainnya.");
   }
 
-  const user = ambilSesiUser();
-  const pengunggah = user ? user.nama : "Pengguna";
   const semua = ambilSemuaLampiran();
   if (!semua[materiId]) semua[materiId] = [];
 
@@ -348,8 +359,7 @@ async function simpanLampiranMateri(e) {
       tipe: "pdf",
       judul: judulInput || filePDF.name,
       namaFile: filePDF.name,
-      url: dataUrl,
-      pengunggah
+      url: dataUrl
     });
   }
 
@@ -359,8 +369,7 @@ async function simpanLampiranMateri(e) {
       tipe: "canva",
       judul: judulInput || "Desain Canva",
       namaFile: "",
-      url: linkCanva,
-      pengunggah
+      url: linkCanva
     });
   }
 
@@ -370,8 +379,7 @@ async function simpanLampiranMateri(e) {
       tipe: "link",
       judul: judulInput || "Tautan Lampiran",
       namaFile: "",
-      url: linkUmum,
-      pengunggah
+      url: linkUmum
     });
   }
 
@@ -382,6 +390,8 @@ async function simpanLampiranMateri(e) {
 }
 
 function hapusLampiranMateri(materiId, lampiranId) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat menghapus lampiran.");
   if (!confirm("Hapus lampiran ini?")) return;
   const semua = ambilSemuaLampiran();
   if (!semua[materiId]) return;
@@ -395,9 +405,12 @@ function renderDaftarLampiranKartu(materiId) {
   const daftar = semua[materiId] || [];
   if (daftar.length === 0) return "";
 
+  const user = ambilSesiUser();
+  const isGuru = user && user.role === "guru";
+
   return `
     <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
-      <p class="text-[11px] font-bold text-slate-500">📎 Lampiran (PDF / Canva / Link):</p>
+      <p class="text-[11px] font-bold text-slate-600">📎 Materi Tambahan dari Guru (PDF / Canva / Link):</p>
       <div class="flex flex-wrap gap-1.5">
         ${daftar.map(item => {
           const warna = item.tipe === "pdf"
@@ -409,9 +422,9 @@ function renderDaftarLampiranKartu(materiId) {
           const attrLink = item.tipe === "pdf" ? `download="${item.namaFile || 'dokumen.pdf'}"` : `target="_blank"`;
 
           return `
-            <div class="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold ${warna}">
+            <div class="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold ${warna}">
               <a href="${item.url}" ${attrLink} class="hover:underline">${ikon} ${item.judul}</a>
-              <button onclick="hapusLampiranMateri(${materiId}, ${item.id})" title="Hapus" class="ml-1 text-slate-400 hover:text-rose-600">✕</button>
+              ${isGuru ? `<button onclick="hapusLampiranMateri(${materiId}, ${item.id})" title="Hapus" class="ml-1 text-slate-400 hover:text-rose-600">✕</button>` : ""}
             </div>
           `;
         }).join("")}
@@ -524,7 +537,8 @@ function tandaiSelesaiPertemuan(id) {
 
   if (!target.selesai) {
     target.selesai = true;
-    if (typeof state !== "undefined") state.xp += 25;
+    if (typeof tambahXPSiswaAktif === "function") tambahXPSiswaAktif(25);
+    else if (typeof state !== "undefined") state.xp += 25;
   } else {
     target.selesai = false;
   }
@@ -559,7 +573,7 @@ function renderPertemuan15() {
     ? `<div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
          <div>
            <p class="text-sm font-extrabold text-amber-950">📚 Kurikulum SKI (${daftar.length} Pertemuan • ${jumlahTerbuka} Terbuka)</p>
-           <p class="text-xs text-amber-800">Gunakan tombol <b>🔒 Tutup / 🔓 Buka</b> atau <b>✏️ Edit</b> di tiap kartu.</p>
+           <p class="text-xs text-amber-800">Gunakan tombol <b>🔒 Tutup / 🔓 Buka</b>, <b>✏️ Edit</b>, atau <b>📎 Upload PDF / Canva / Link</b> di tiap kartu.</p>
          </div>
          <button onclick="bukaModalEdit(null)" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
            + Tambah Pertemuan Baru
@@ -634,9 +648,11 @@ function renderPertemuan15() {
             <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
               ${m.selesai ? "✓ Selesai" : "Tandai Selesai (+25 XP)"}
             </button>
-            <button onclick="bukaModalLampiran(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-              📎 Upload PDF / Canva / Link
-            </button>
+            ${isGuru ? `
+              <button onclick="bukaModalLampiran(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                📎 Upload PDF / Canva / Link
+              </button>
+            ` : ""}
           </div>
         `}
       </article>
@@ -938,7 +954,7 @@ function renderLogSiswa() {
   `).join("");
 }
 
-// === 7. UPLOAD & LINK PPT GLOBAL DI MATERI ===
+// === 7. UPLOAD & LINK PPT GLOBAL DI MATERI (KHUSUS GURU, SISWA HANYA UNDUH) ===
 function ambilDaftarPPT() {
   return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
 }

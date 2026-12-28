@@ -136,6 +136,41 @@ function simpanHasilMisiUser(misiId, dataJawaban) {
   return baruPertama;
 }
 
+// Deteksi otomatis wadah Studi Kasus di HTML (apapun ID-nya)
+function cariWadahStudiKasus() {
+  const kandidatId = ["sub-kasus", "sub-skenario", "sub-studi", "sub-studi-kasus", "kasusBox"];
+  for (const id of kandidatId) {
+    const el = document.getElementById(id);
+    if (el) return el;
+  }
+
+  const semuaSub = Array.from(document.querySelectorAll(".sub-aktivitas"));
+  const cocokTeks = semuaSub.find(el => {
+    const t = (el.innerText || "").toLowerCase();
+    return t.includes("skenario bercabang") || t.includes("strategi kemajuan peradaban") || t.includes("peta persebaran dinasti") || t.includes("studi kasus");
+  });
+  if (cocokTeks) return cocokTeks;
+
+  // Fallback urutan sub-tab ke-3 (Video=0, Lini Masa=1, Studi Kasus=2)
+  if (semuaSub.length >= 3) return semuaSub[2];
+  return null;
+}
+
+function perbaruiTombolSubTabKasus() {
+  const tombolList = Array.from(document.querySelectorAll(".sub-btn, button"));
+  const btn = tombolList.find(b => {
+    const t = (b.innerText || "").trim().toLowerCase();
+    return t === "studi kasus" || t === "peta & simulasi khalifah";
+  });
+  if (btn) {
+    btn.innerText = "Peta & Simulasi Khalifah";
+    if (!btn.dataset.khalifahBound) {
+      btn.dataset.khalifahBound = "1";
+      btn.addEventListener("click", () => setTimeout(renderStudiKasusTabAktivitas, 50));
+    }
+  }
+}
+
 function renderPetaDinastiSVG(aktifIdx, hasilUserMap, kunciMap, isGuru) {
   return `
     <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 border border-indigo-500/30 text-white">
@@ -149,24 +184,19 @@ function renderPetaDinastiSVG(aktifIdx, hasilUserMap, kunciMap, isGuru) {
 
       <div class="w-full overflow-x-auto">
         <svg viewBox="0 0 680 275" class="w-full min-w-[480px] h-auto rounded-xl bg-[#0c1a2e] border border-slate-700/80">
-          <!-- Garis Lintang & Bujur Halus -->
           <g stroke="#1e3a5f" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.5">
             <line x1="0" y1="70" x2="680" y2="70"/><line x1="0" y1="140" x2="680" y2="140"/><line x1="0" y1="210" x2="680" y2="210"/>
             <line x1="170" y1="0" x2="170" y2="275"/><line x1="340" y1="0" x2="340" y2="275"/><line x1="510" y1="0" x2="510" y2="275"/>
           </g>
 
-          <!-- Siluet Benua (Eropa Selatan, Afrika Utara, Timur Tengah, Persia) -->
           <path d="M55,95 L165,85 L220,105 L285,82 L390,85 L465,100 L595,95 L645,140 L615,215 L535,235 L460,200 L425,250 L360,255 L295,215 L155,210 L85,180 Z"
             fill="#162d47" stroke="#2e527a" stroke-width="1.5"/>
-          <!-- Laut Mediterania -->
           <path d="M175,135 Q275,120 375,148 Q330,175 215,172 Z" fill="#0b223d" stroke="#254c73" stroke-width="1"/>
           <text x="270" y="158" fill="#648bb3" font-size="9" font-style="italic" text-anchor="middle">Laut Mediterania</text>
 
-          <!-- Jalur Persebaran Dinasti -->
           <path d="M430,165 Q480,150 525,175 M430,165 Q285,115 145,130 M430,165 L405,215 M430,165 L375,112"
             fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.65"/>
 
-          <!-- Pin Interaktif 5 Dinasti -->
           ${dataMisiKhalifah.map((m, idx) => {
             const aktif = idx === aktifIdx;
             const selesai = Boolean(hasilUserMap[m.id]);
@@ -189,7 +219,8 @@ function renderPetaDinastiSVG(aktifIdx, hasilUserMap, kunciMap, isGuru) {
 }
 
 function renderStudiKasusTabAktivitas() {
-  const wadah = document.getElementById("sub-kasus");
+  perbaruiTombolSubTabKasus();
+  const wadah = cariWadahStudiKasus();
   if (!wadah) return;
 
   const isGuru = isGuruKhalifah();
@@ -202,13 +233,8 @@ function renderStudiKasusTabAktivitas() {
   const terkunciUntukSiswa = misiTerkunci && !isGuru;
   const jumlahSelesaiSaya = Object.keys(hasilSaya).length;
 
-  // Hitung rata-rata skor simulasi siswa aktif
   const nilaiArr = Object.values(hasilSaya).map(h => h.skor);
   const rataSkorSaya = nilaiArr.length ? Math.round(nilaiArr.reduce((a, b) => a + b, 0) / nilaiArr.length) : 0;
-
-  // Ubah label tombol sub-tab agar mencerminkan fitur baru
-  const btnTabKasus = document.getElementById("btn-sub-kasus");
-  if (btnTabKasus) btnTabKasus.innerText = "Peta & Simulasi Khalifah";
 
   const tombolMisiHtml = dataMisiKhalifah.map((item, i) => {
     const done = Boolean(hasilSaya[item.id]);
@@ -228,7 +254,6 @@ function renderStudiKasusTabAktivitas() {
     `;
   }).join("");
 
-  // Panel Hasil Siswa untuk Mode Guru
   const daftarMuridHasil = Object.values(semuaHasil);
   const panelRekapGuruHtml = isGuru ? `
     <div class="mt-5 p-5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
@@ -282,10 +307,8 @@ function renderStudiKasusTabAktivitas() {
 
   wadah.innerHTML = `
     <div class="space-y-4">
-      <!-- 1. PETA PERSEBARAN DINASTI -->
       ${renderPetaDinastiSVG(misiAktifIdx, hasilSaya, kunciMap, isGuru)}
 
-      <!-- 2. SIMULASI MENJADI KHALIFAH (5 MISI UTAMA) -->
       <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -300,10 +323,8 @@ function renderStudiKasusTabAktivitas() {
             </button>` : ""}
         </div>
 
-        <!-- Bar Pilih Misi 1 - 5 -->
         <div class="flex flex-wrap gap-1.5">${tombolMisiHtml}</div>
 
-        <!-- Info Wilayah Dinasti -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Pusat &amp; Era</p>
@@ -430,7 +451,6 @@ function renderRekapDasborGuruGabungan() {
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <!-- Ringkasan Simulasi Khalifah -->
       <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2">
         <p class="text-xs font-extrabold text-slate-800">👑 Rekap Simulasi Khalifah (Misi 1–5)</p>
         ${hasilKhalifah.length === 0
@@ -450,7 +470,6 @@ function renderRekapDasborGuruGabungan() {
         }
       </div>
 
-      <!-- Ringkasan Tugas TTS -->
       <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2">
         <p class="text-xs font-extrabold text-slate-800">🧩 Rekap Tugas TTS Masuk</p>
         ${hasilTTS.length === 0
@@ -486,5 +505,6 @@ if (typeof _prevPeranKhalifah === "function") {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderStudiKasusTabAktivitas();
-  setTimeout(renderRekapDasborGuruGabungan, 400);
+  setTimeout(renderStudiKasusTabAktivitas, 400);
+  setTimeout(renderRekapDasborGuruGabungan, 500);
 });

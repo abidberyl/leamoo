@@ -1,120 +1,213 @@
-// === GAME 1: TEBAK KATA ACAK ===
-const soalAcak = [
-  { kata: "BAGHDAD", petunjuk: "Ibu kota pusat ilmu pengetahuan Dinasti Abbasiyah" },
-  { kata: "CORDOBA", petunjuk: "Pusat peradaban Dinasti Umayyah di Andalusia (Spanyol)" },
-  { kata: "ALAZHAR", petunjuk: "Universitas tertua di Kairo warisan Dinasti Fatimiyah" },
-  { kata: "UTSMANI", petunjuk: "Dinasti besar di Turki yang menaklukkan Konstantinopel" }
-];
-let idxScramble = 0;
+// === MINI-GAME 1 (SUSUN KATA ACAK) & MINI-GAME 2 (COCOKKAN DINASTI) + KONTROL GURU ===
+const KEY_SCRAMBLE_DATA = "leamoo_scramble_v2";
+const KEY_GAMES_LOCK = "leamoo_minigames_lock_v2";
 
-function acakHuruf(kata) {
-  let hasil = kata.split("").sort(() => Math.random() - 0.5).join("");
-  return hasil === kata ? kata.split("").reverse().join("") : hasil;
+const defaultScramble = [
+  { kata: "ABBASIYAH", petunjuk: "Dinasti Zaman Keemasan Islam yang berpusat di Baghdad" },
+  { kata: "ANDALUSIA", petunjuk: "Wilayah kejayaan Bani Umayyah di Eropa dengan ibu kota Cordoba" },
+  { kata: "ALAZHAR", petunjuk: "Universitas tertua di Kairo yang didirikan Dinasti Fatimiyah" },
+  { kata: "AINJALUT", petunjuk: "Pertempuran tahun 1260 M saat Dinasti Mamluk mengalahkan Mongol" },
+  { kata: "UTSMANI", petunjuk: "Imperium penakluk Konstantinopel pada 1453 M" },
+  { kata: "SAMUDERAPASAI", petunjuk: "Kesultanan Islam pertama di Nusantara (abad ke-13)" }
+];
+
+const dataMatchDinasti = [
+  { id: 1, istilah: "Dinasti Abbasiyah", arti: "Baitul Hikmah di Baghdad" },
+  { id: 2, istilah: "Turki Utsmani", arti: "Penaklukan Konstantinopel 1453 & Sistem Millet" },
+  { id: 3, istilah: "Dinasti Safawi", arti: "Kota Isfahan dijuluki Nisf-e Jahan" },
+  { id: 4, istilah: "Dinasti Mughal", arti: "Taj Mahal & kebijakan Sulh-i Kul" },
+  { id: 5, istilah: "Kesultanan Demak", arti: "Kerajaan Islam pertama di Jawa & dakwah Wali Songo" }
+];
+
+let idxScramble = 0;
+let pilihIstilahId = null;
+let cocokIds = [];
+
+function isGuruMiniGame() {
+  const u = JSON.parse(localStorage.getItem("leamoo_user_v1")) || null;
+  return u ? u.role === "guru" : (typeof state !== "undefined" && state.role === "guru");
 }
 
-function renderScramble() {
-  const item = soalAcak[idxScramble];
-  document.getElementById("kataAcak").innerText = acakHuruf(item.kata);
-  document.getElementById("petunjukAcak").innerText = "Petunjuk: " + item.petunjuk;
-  document.getElementById("inputAcak").value = "";
-  document.getElementById("statusAcak").innerText = "";
+function isMiniGameDikunci() {
+  return localStorage.getItem(KEY_GAMES_LOCK) === "true";
+}
+
+function ambilDataScramble() {
+  const saved = JSON.parse(localStorage.getItem(KEY_SCRAMBLE_DATA));
+  if (saved && Array.isArray(saved) && saved.length > 0) return saved;
+  localStorage.setItem(KEY_SCRAMBLE_DATA, JSON.stringify(defaultScramble));
+  return JSON.parse(JSON.stringify(defaultScramble));
+}
+
+function acakHuruf(kata) {
+  const arr = kata.split("");
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.join(" ");
+}
+
+function renderMiniGames() {
+  const isGuru = isGuruMiniGame();
+  const terkunci = isMiniGameDikunci();
+  const kataEl = document.getElementById("kataAcak");
+  const petunjukEl = document.getElementById("petunjukAcak");
+  if (!kataEl || !petunjukEl) return;
+
+  // Kontrol Guru di atas Mini-Game 1
+  const cardScramble = kataEl.closest(".bg-white");
+  if (cardScramble) {
+    let bar = document.getElementById("barKontrolMiniGameGuru");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "barKontrolMiniGameGuru";
+      cardScramble.insertBefore(bar, cardScramble.firstChild);
+    }
+    if (isGuru) {
+      bar.className = "mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2";
+      bar.innerHTML = `
+        <span class="text-xs font-bold text-amber-900">👨‍🏫 Kontrol Guru Mini-Game 1 & 2 (${terkunci ? "🔒 Dikunci" : "🔓 Terbuka"})</span>
+        <div class="flex gap-1.5">
+          <button onclick="tambahKataScrambleGuru()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold">+ Kata Acak</button>
+          <button onclick="toggleKunciMiniGameGuru()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${terkunci ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+            ${terkunci ? "🔓 Buka Mini-Game" : "🔒 Kunci Mini-Game"}
+          </button>
+        </div>`;
+    } else {
+      bar.className = "hidden";
+      bar.innerHTML = "";
+    }
+  }
+
+  if (terkunci && !isGuru) {
+    petunjukEl.innerText = "🔒 Mini-Game Susun Kata sedang ditutup oleh Guru.";
+    kataEl.innerText = "TERKUNCI";
+    const statusM = document.getElementById("statusMatch");
+    if (statusM) statusM.innerText = "🔒 Mini-Game Cocokkan Dinasti sedang ditutup oleh Guru.";
+    const kI = document.getElementById("kolomIstilah");
+    const kA = document.getElementById("kolomArti");
+    if (kI) kI.innerHTML = "";
+    if (kA) kA.innerHTML = "";
+    return;
+  }
+
+  const daftar = ambilDataScramble();
+  if (idxScramble >= daftar.length) idxScramble = 0;
+  const item = daftar[idxScramble];
+  petunjukEl.innerText = `Petunjuk (${idxScramble + 1}/${daftar.length}): ${item.petunjuk}`;
+  kataEl.innerText = acakHuruf(item.kata);
+  resetMatch();
 }
 
 function cekScramble() {
-  const jawaban = document.getElementById("inputAcak").value.trim().toUpperCase();
-  const benar = soalAcak[idxScramble].kata;
+  if (isMiniGameDikunci() && !isGuruMiniGame()) return alert("Mini-Game sedang ditutup oleh Guru.");
+  const daftar = ambilDataScramble();
+  const target = daftar[idxScramble].kata.toUpperCase();
+  const input = document.getElementById("inputAcak");
   const status = document.getElementById("statusAcak");
+  const jawab = input.value.trim().toUpperCase().replace(/\s+/g, "");
 
-  if (jawaban === benar) {
-    status.className = "text-sm font-semibold text-emerald-600 mt-2";
-    status.innerText = "Benar! +20 XP 🎉";
-    state.xp += 20;
-    saveState();
+  if (jawab === target) {
+    status.className = "text-xs sm:text-sm font-bold text-emerald-600 mt-3";
+    status.innerText = `✅ Benar! Jawabannya ${target} (+20 XP 🎉)`;
+    if (typeof tambahXPSiswaAktif === "function") tambahXPSiswaAktif(20);
+    input.value = "";
+    idxScramble = (idxScramble + 1) % daftar.length;
     setTimeout(() => {
-      idxScramble = (idxScramble + 1) % soalAcak.length;
-      renderScramble();
-    }, 1000);
+      const next = daftar[idxScramble];
+      document.getElementById("petunjukAcak").innerText = `Petunjuk (${idxScramble + 1}/${daftar.length}): ${next.petunjuk}`;
+      document.getElementById("kataAcak").innerText = acakHuruf(next.kata);
+    }, 900);
   } else {
-    status.className = "text-sm font-semibold text-rose-600 mt-2";
-    status.innerText = "Belum tepat, coba susun ulang hurufnya!";
+    status.className = "text-xs sm:text-sm font-bold text-rose-600 mt-3";
+    status.innerText = "❌ Belum tepat, coba susun hurufnya lagi!";
   }
 }
 
-// === GAME 2: COCOKKAN PASANGAN ===
-const pasanganData = [
-  { id: 1, istilah: "Abbasiyah", arti: "Baitul Hikmah & Al-Khawarizmi" },
-  { id: 2, istilah: "Ayyubiyah", arti: "Shalahuddin & Pembebasan Yerusalem" },
-  { id: 3, istilah: "Turki Utsmani", arti: "Muhammad al-Fatih (1453 M)" },
-  { id: 4, istilah: "Mughal", arti: "Peradaban Islam India & Taj Mahal" }
-];
+function tambahKataScrambleGuru() {
+  if (!isGuruMiniGame()) return;
+  const kata = prompt("Masukkan kata kunci (tanpa spasi, huruf kapital):", "CORDOBA");
+  if (!kata) return;
+  const petunjuk = prompt("Masukkan petunjuk untuk kata tersebut:");
+  if (!petunjuk) return;
+  const daftar = ambilDataScramble();
+  daftar.push({ kata: kata.trim().toUpperCase().replace(/\s+/g, ""), petunjuk: petunjuk.trim() });
+  localStorage.setItem(KEY_SCRAMBLE_DATA, JSON.stringify(daftar));
+  renderMiniGames();
+  alert("Kata baru berhasil ditambahkan ke Mini-Game 1!");
+}
 
-let pilihIstilah = null;
-let cocokSelesai = [];
-let artiTeracak = [];
+function toggleKunciMiniGameGuru() {
+  if (!isGuruMiniGame()) return;
+  localStorage.setItem(KEY_GAMES_LOCK, String(!isMiniGameDikunci()));
+  renderMiniGames();
+}
 
+// === MINI-GAME 2: COCOKKAN DINASTI ===
 function resetMatch() {
-  pilihIstilah = null;
-  cocokSelesai = [];
-  artiTeracak = [...pasanganData].sort(() => Math.random() - 0.5);
-  document.getElementById("statusMatch").innerText = "Pilih 1 dinasti di kiri, lalu klik ciri khasnya di kanan.";
-  renderMatch();
+  if (isMiniGameDikunci() && !isGuruMiniGame()) return;
+  pilihIstilahId = null;
+  cocokIds = [];
+  const status = document.getElementById("statusMatch");
+  if (status) status.innerText = "Klik satu Dinasti di kiri, lalu klik ciri khas yang cocok di kanan.";
+  renderBoardMatch();
 }
 
-function renderMatch() {
-  const kiri = document.getElementById("kolomIstilah");
-  const kanan = document.getElementById("kolomArti");
+function renderBoardMatch() {
+  const kIstilah = document.getElementById("kolomIstilah");
+  const kArti = document.getElementById("kolomArti");
+  if (!kIstilah || !kArti) return;
 
-  kiri.innerHTML = pasanganData.map(item => {
-    const selesai = cocokSelesai.includes(item.id);
-    const aktif = pilihIstilah === item.id;
+  const acakArti = [...dataMatchDinasti].sort((a, b) => ((a.id * 7) % 5) - ((b.id * 7) % 5));
+
+  kIstilah.innerHTML = dataMatchDinasti.map(item => {
+    const done = cocokIds.includes(item.id);
+    const aktif = pilihIstilahId === item.id;
     return `
-      <button onclick="klikIstilah(${item.id})" ${selesai ? "disabled" : ""}
-        class="w-full text-left px-4 py-3 rounded-xl border text-sm font-semibold transition
-        ${selesai ? "bg-emerald-50 border-emerald-300 text-emerald-700" :
-          aktif ? "bg-indigo-600 text-white border-indigo-600" : "bg-white hover:bg-slate-50 border-slate-200"}">
-        ${selesai ? "✓ " : ""}${item.istilah}
-      </button>
+      <button onclick="klikIstilah(${item.id})" ${done ? "disabled" : ""} class="w-full text-left p-3 rounded-xl border text-xs font-bold transition ${
+        done ? "bg-emerald-50 border-emerald-300 text-emerald-700" : aktif ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 border-slate-200 hover:bg-indigo-50"
+      }">${done ? "✓ " : ""}${item.istilah}</button>
     `;
   }).join("");
 
-  kanan.innerHTML = artiTeracak.map(item => {
-    const selesai = cocokSelesai.includes(item.id);
+  kArti.innerHTML = acakArti.map(item => {
+    const done = cocokIds.includes(item.id);
     return `
-      <button onclick="klikArti(${item.id})" ${selesai ? "disabled" : ""}
-        class="w-full text-left px-4 py-3 rounded-xl border text-sm transition
-        ${selesai ? "bg-emerald-50 border-emerald-300 text-emerald-700" : "bg-white hover:bg-indigo-50 border-slate-200"}">
-        ${selesai ? "✓ " : ""}${item.arti}
-      </button>
+      <button onclick="klikArti(${item.id})" ${done ? "disabled" : ""} class="w-full text-left p-3 rounded-xl border text-xs font-medium transition ${
+        done ? "bg-emerald-50 border-emerald-300 text-emerald-700" : "bg-white border-slate-200 hover:bg-indigo-50"
+      }">${done ? "✓ " : ""}${item.arti}</button>
     `;
   }).join("");
 }
 
-function klikIstilah(id) { pilihIstilah = id; renderMatch(); }
+function klikIstilah(id) {
+  pilihIstilahId = id;
+  renderBoardMatch();
+}
 
 function klikArti(id) {
-  if (!pilihIstilah) {
-    document.getElementById("statusMatch").innerText = "Pilih dinasti di kolom kiri terlebih dahulu.";
+  const status = document.getElementById("statusMatch");
+  if (!pilihIstilahId) {
+    if (status) status.innerText = "Pilih dulu salah satu Dinasti di kolom kiri.";
     return;
   }
-  const status = document.getElementById("statusMatch");
-  if (pilihIstilah === id) {
-    cocokSelesai.push(id);
-    pilihIstilah = null;
-    if (cocokSelesai.length === pasanganData.length) {
-      state.xp += 30;
-      saveState();
-      status.innerText = "Semua pasangan cocok! Bonus +30 XP 🏆";
+  if (pilihIstilahId === id) {
+    cocokIds.push(id);
+    pilihIstilahId = null;
+    if (cocokIds.length === dataMatchDinasti.length) {
+      if (status) status.innerText = "🎉 Hebat! Semua pasangan cocok! (+30 XP)";
+      if (typeof tambahXPSiswaAktif === "function") tambahXPSiswaAktif(30);
     } else {
-      status.innerText = "Cocok! Lanjutkan ke pasangan berikutnya.";
+      if (status) status.innerText = "✅ Cocok! Lanjutkan pasangan berikutnya.";
     }
   } else {
-    pilihIstilah = null;
-    status.innerText = "Kurang tepat, coba pasangan lain!";
+    pilihIstilahId = null;
+    if (status) status.innerText = "❌ Belum cocok, coba pasangan lain!";
   }
-  renderMatch();
+  renderBoardMatch();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderScramble();
-  resetMatch();
+  renderMiniGames();
 });

@@ -20,6 +20,7 @@ function cekLogin() {
   pastikanKompatibilitasApp();
   buatModalEditPertemuan();
   buatModalLampiran();
+  buatPanelKontrolMateriGuru();
   muatDataPertemuan();
 
   const user = ambilSesiUser();
@@ -116,12 +117,12 @@ function terapkanPeranUser(user) {
     if (isGuru) {
       banner.className = "bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = "Dashboard Guru Leamoo — Kelola 15 Pertemuan SKI";
-      if (descBanner) descBanner.innerText = "Kelola materi, edit pertemuan, unggah PDF/Canva/Link/PPT, dan pantau email siswa.";
+      if (descBanner) descBanner.innerText = "Buka/tutup akses materi siswa, edit pertemuan, unggah PDF/Canva/PPT, dan pantau email siswa.";
       if (absenBtn) absenBtn.classList.add("hidden");
     } else {
       banner.className = "bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
       if (judulBanner) judulBanner.innerText = `Selamat Datang, ${user.nama}!`;
-      if (descBanner) descBanner.innerText = "Pelajari 15 pertemuan SKI, unggah lampiran PDF/Canva/Link, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
+      if (descBanner) descBanner.innerText = "Pelajari pertemuan SKI yang dibuka guru, unggah lampiran, kerjakan kuis HOTS, dan taklukkan Arena RPG.";
       if (absenBtn) absenBtn.classList.remove("hidden");
     }
   }
@@ -137,11 +138,102 @@ function terapkanPeranUser(user) {
     console.warn("renderAll:", err);
   }
   renderPertemuan15();
+  renderKontrolMateriGuru();
   renderDaftarPPT();
   renderLogSiswa();
 }
 
-// === 2. LAMPIRAN PDF / CANVA / LINK PER KARTU MATERI ===
+// === 2. KONTROL BUKA & TUTUP MATERI (KHUSUS DASHBOARD GURU) ===
+function buatPanelKontrolMateriGuru() {
+  const panelGuru = document.getElementById("panelGuru");
+  if (!panelGuru || document.getElementById("kontrolBukaTutupMateri")) return;
+
+  const html = `
+    <div id="kontrolBukaTutupMateri" class="pt-4 border-t border-amber-200">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-bold text-amber-950 text-base">4. Kontrol Buka &amp; Tutup Materi Siswa</h2>
+          <p class="text-[11px] text-amber-800">Materi yang ditutup akan terkunci otomatis di tampilan siswa.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="aturSemuaMateri(false)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">
+            🔓 Buka Semua
+          </button>
+          <button onclick="aturSemuaMateri(true)" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition">
+            🔒 Tutup Semua
+          </button>
+        </div>
+      </div>
+      <div id="listKontrolMateri" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  `;
+  panelGuru.insertAdjacentHTML("beforeend", html);
+}
+
+function toggleKunciMateri(id) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat membuka atau menutup materi.");
+
+  const daftar = ambilPertemuan();
+  const target = daftar.find(m => m.id === id);
+  if (!target) return;
+
+  target.terkunci = !target.terkunci;
+  if (simpanPertemuan(daftar)) {
+    renderKontrolMateriGuru();
+    renderPertemuan15();
+  }
+}
+
+function aturSemuaMateri(kunci) {
+  const user = ambilSesiUser();
+  if (!user || user.role !== "guru") return alert("Hanya Guru yang dapat mengubah akses materi.");
+
+  const pesan = kunci
+    ? "Tutup SEMUA materi agar tidak bisa diakses siswa sementara?"
+    : "Buka SEMUA materi agar bisa diakses oleh siswa?";
+  if (!confirm(pesan)) return;
+
+  const daftar = ambilPertemuan().map(m => ({ ...m, terkunci: kunci }));
+  if (simpanPertemuan(daftar)) {
+    renderKontrolMateriGuru();
+    renderPertemuan15();
+  }
+}
+
+function renderKontrolMateriGuru() {
+  const wadah = document.getElementById("listKontrolMateri");
+  if (!wadah) return;
+
+  const daftar = ambilPertemuan();
+  if (daftar.length === 0) {
+    wadah.innerHTML = `<p class="text-xs text-amber-800/70 italic">Belum ada daftar materi.</p>`;
+    return;
+  }
+
+  wadah.innerHTML = daftar.map((m, idx) => {
+    const tertutup = Boolean(m.terkunci);
+    const labelMinggu = m.minggu || `Minggu ${idx + 1}`;
+    return `
+      <div class="p-2.5 rounded-xl bg-white border ${tertutup ? "border-rose-200 bg-rose-50/40" : "border-amber-200"} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-white">${labelMinggu}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tertutup ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
+              ${tertutup ? "🔒 Ditutup" : "🔓 Terbuka"}
+            </span>
+          </div>
+          <p class="text-xs font-bold text-slate-800 truncate mt-1">${m.judul}</p>
+        </div>
+        <button onclick="toggleKunciMateri(${m.id})" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition ${tertutup ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-rose-600 text-white hover:bg-rose-700"}">
+          ${tertutup ? "🔓 Buka Materi" : "🔒 Tutup Materi"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+// === 3. LAMPIRAN PDF / CANVA / LINK PER KARTU MATERI ===
 function ambilSemuaLampiran() {
   return JSON.parse(localStorage.getItem(KEY_LAMPIRAN)) || {};
 }
@@ -205,8 +297,13 @@ function buatModalLampiran() {
 }
 
 function bukaModalLampiran(materiId) {
+  const user = ambilSesiUser();
   const daftar = ambilPertemuan();
   const m = daftar.find(item => item.id === materiId);
+  if (m && m.terkunci && (!user || user.role !== "guru")) {
+    return alert("Materi ini sedang ditutup oleh Guru.");
+  }
+
   document.getElementById("lampiranMateriId").value = materiId;
   document.getElementById("subjudulLampiran").innerText = m ? `${m.minggu ? m.minggu + " — " : ""}${m.judul}` : "";
   document.getElementById("lampiranJudul").value = "";
@@ -323,7 +420,7 @@ function renderDaftarLampiranKartu(materiId) {
   `;
 }
 
-// === 3. MANAJEMEN 15 PERTEMUAN + EDIT GURU (TEKS, VIDEO, CANVA, PPT) ===
+// === 4. MANAJEMEN 15 PERTEMUAN + EDIT GURU (TEKS, VIDEO, CANVA, PPT) ===
 function ambilPertemuan() {
   const tersimpan = JSON.parse(localStorage.getItem(KEY_PERTEMUAN));
   if (tersimpan && Array.isArray(tersimpan) && tersimpan.length > 0) {
@@ -416,9 +513,14 @@ function toggleDetailPertemuan(id) {
 }
 
 function tandaiSelesaiPertemuan(id) {
+  const user = ambilSesiUser();
   const daftar = ambilPertemuan();
   const target = daftar.find(m => m.id === id);
   if (!target) return;
+
+  if (target.terkunci && (!user || user.role !== "guru")) {
+    return alert("Materi ini sedang ditutup oleh Guru.");
+  }
 
   if (!target.selesai) {
     target.selesai = true;
@@ -440,6 +542,7 @@ function hapusPertemuan(id) {
   if (!confirm("Hapus pertemuan ini secara permanen?")) return;
   const daftar = ambilPertemuan().filter(m => m.id !== id);
   simpanPertemuan(daftar);
+  renderKontrolMateriGuru();
   renderPertemuan15();
 }
 
@@ -450,67 +553,92 @@ function renderPertemuan15() {
   const user = ambilSesiUser();
   const isGuru = user && user.role === "guru";
   const daftar = ambilPertemuan();
+  const jumlahTerbuka = daftar.filter(m => !m.terkunci).length;
 
   const headerKontrol = isGuru
     ? `<div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
          <div>
-           <p class="text-sm font-extrabold text-amber-950">📚 Kurikulum SKI (${daftar.length} Pertemuan)</p>
-           <p class="text-xs text-amber-800">Klik <b>Edit</b> untuk ubah isi/video/PPT, atau klik <b>📎 Upload PDF/Canva/Link</b> di tiap kartu.</p>
+           <p class="text-sm font-extrabold text-amber-950">📚 Kurikulum SKI (${daftar.length} Pertemuan • ${jumlahTerbuka} Terbuka)</p>
+           <p class="text-xs text-amber-800">Gunakan tombol <b>🔒 Tutup / 🔓 Buka</b> atau <b>✏️ Edit</b> di tiap kartu.</p>
          </div>
          <button onclick="bukaModalEdit(null)" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
            + Tambah Pertemuan Baru
          </button>
        </div>`
     : `<div class="md:col-span-2 flex items-center justify-between bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3">
-         <p class="text-xs sm:text-sm font-bold text-indigo-900">📚 Daftar Pertemuan SKI (Minggu 1 – ${daftar.length})</p>
+         <p class="text-xs sm:text-sm font-bold text-indigo-900">📚 Daftar Pertemuan SKI (${jumlahTerbuka}/${daftar.length} Terbuka)</p>
          <span class="text-xs font-bold text-indigo-700">${daftar.filter(m => m.selesai).length}/${daftar.length} Selesai</span>
        </div>`;
 
   const kartuHtml = daftar.map((m, idx) => {
     const labelMinggu = m.minggu || `Minggu ${idx + 1}`;
+    const tertutup = Boolean(m.terkunci);
+    const terkunciUntukSiswa = tertutup && !isGuru;
     const punyaMedia = (m.videoUrl ? "🎬 " : "") + (m.canvaUrl ? "🎨 " : "") + (m.pptUrl ? "📊" : "");
 
     return `
-      <article class="bg-white rounded-2xl border ${m.selesai ? "border-emerald-300" : "border-slate-200"} p-5 shadow-sm flex flex-col justify-between">
+      <article class="rounded-2xl border p-5 shadow-sm flex flex-col justify-between transition ${
+        terkunciUntukSiswa
+          ? "bg-slate-100/90 border-slate-300 opacity-80"
+          : tertutup
+          ? "bg-rose-50/30 border-rose-300"
+          : m.selesai
+          ? "bg-white border-emerald-300"
+          : "bg-white border-slate-200"
+      }">
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">${labelMinggu}</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${tertutup ? "bg-slate-600 text-white" : "bg-indigo-600 text-white"}">${labelMinggu}</span>
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${m.kategori || "SKI"}</span>
-              ${punyaMedia ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">${punyaMedia}</span>` : ""}
+              ${tertutup ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🔒 Ditutup</span>` : ""}
+              ${!terkunciUntukSiswa && punyaMedia ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">${punyaMedia}</span>` : ""}
             </div>
             ${isGuru ? `
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="bukaModalEdit(${m.id})" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold hover:bg-amber-200 transition">✏️ Edit</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="toggleKunciMateri(${m.id})" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${tertutup ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-rose-100 text-rose-800 hover:bg-rose-200"}">
+                  ${tertutup ? "🔓 Buka" : "🔒 Tutup"}
+                </button>
+                <button onclick="bukaModalEdit(${m.id})" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold hover:bg-amber-200 transition">✏️ Edit</button>
                 <button onclick="hapusPertemuan(${m.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold hover:bg-rose-100 transition">🗑️</button>
               </div>
             ` : ""}
           </div>
 
           <h3 class="text-base font-extrabold text-slate-900 leading-snug">${m.judul}</h3>
-          <p class="text-xs text-slate-500 mt-1">${m.ringkasan || ""}</p>
 
-          <button onclick="toggleDetailPertemuan(${m.id})" class="mt-2.5 text-xs font-bold text-indigo-600 hover:underline">
-            📖 Baca Materi Lengkap ▾
-          </button>
+          ${terkunciUntukSiswa ? `
+            <div class="mt-3 p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
+              <span class="text-base">🔒</span>
+              <span>Materi ini sedang <b>ditutup oleh Guru</b>. Tunggu hingga Guru membukanya untuk mengakses materi dan lampiran.</span>
+            </div>
+          ` : `
+            <p class="text-xs text-slate-500 mt-1">${m.ringkasan || ""}</p>
+            <button onclick="toggleDetailPertemuan(${m.id})" class="mt-2.5 text-xs font-bold text-indigo-600 hover:underline">
+              📖 Baca Materi Lengkap ▾
+            </button>
+            <div id="detail-materi-${m.id}" class="hidden mt-3 pt-3 border-t border-slate-100">
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${m.isi}</p>
+              ${renderMediaPertemuan(m)}
+            </div>
+            ${renderDaftarLampiranKartu(m.id)}
+          `}
+        </div>
 
-          <div id="detail-materi-${m.id}" class="hidden mt-3 pt-3 border-t border-slate-100">
-            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${m.isi}</p>
-            ${renderMediaPertemuan(m)}
+        ${terkunciUntukSiswa ? `
+          <div class="mt-4 pt-3 border-t border-slate-200">
+            <span class="inline-block px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 text-slate-500 cursor-not-allowed">🔒 Akses Terkunci</span>
           </div>
-
-          ${renderDaftarLampiranKartu(m.id)}
-        </div>
-
-        <!-- Baris Aksi: Tandai Selesai + Upload PDF/Canva/Link -->
-        <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-          <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
-            ${m.selesai ? "✓ Selesai" : "Tandai Selesai (+25 XP)"}
-          </button>
-          <button onclick="bukaModalLampiran(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
-            📎 Upload PDF / Canva / Link
-          </button>
-        </div>
+        ` : `
+          <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+            <button onclick="tandaiSelesaiPertemuan(${m.id})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${m.selesai ? "bg-emerald-100 text-emerald-800" : "bg-slate-900 text-white hover:bg-slate-800"}">
+              ${m.selesai ? "✓ Selesai" : "Tandai Selesai (+25 XP)"}
+            </button>
+            <button onclick="bukaModalLampiran(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+              📎 Upload PDF / Canva / Link
+            </button>
+          </div>
+        `}
       </article>
     `;
   }).join("");
@@ -518,7 +646,7 @@ function renderPertemuan15() {
   wadah.innerHTML = headerKontrol + kartuHtml;
 }
 
-// === 4. MODAL EDIT & TAMBAH PERTEMUAN (KHUSUS GURU) ===
+// === 5. MODAL EDIT & TAMBAH PERTEMUAN (KHUSUS GURU) ===
 function buatModalEditPertemuan() {
   if (document.getElementById("modalEditPertemuan")) return;
 
@@ -694,12 +822,14 @@ async function simpanHasilEdit(e) {
       pptUrl,
       pptNama,
       pptTipe,
+      terkunci: false,
       selesai: false
     });
   }
 
   if (simpanPertemuan(daftar)) {
     tutupModalEdit();
+    renderKontrolMateriGuru();
     renderPertemuan15();
   }
 }
@@ -725,19 +855,20 @@ window.tambahMateri = function () {
     pptUrl: "",
     pptNama: "",
     pptTipe: "",
+    terkunci: false,
     selesai: false
   });
   if (simpanPertemuan(daftar)) {
     document.getElementById("inputJudul").value = "";
     document.getElementById("inputKategori").value = "";
     document.getElementById("inputIsi").value = "";
+    renderKontrolMateriGuru();
     renderPertemuan15();
   }
 };
 
 window.renderMateri = renderPertemuan15;
 
-// Pastikan setiap kali renderAll dipanggil, kartu 15 pertemuan & tombol upload tetap aktif
 const prevRenderAllAuth = window.renderAll;
 window.renderAll = function () {
   if (prevRenderAllAuth) {
@@ -746,7 +877,7 @@ window.renderAll = function () {
   renderPertemuan15();
 };
 
-// === 5. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
+// === 6. DETEKSI LOG EMAIL SISWA (KHUSUS DASHBOARD GURU) ===
 function ambilLogSiswa() {
   return JSON.parse(localStorage.getItem("leamoo_log_siswa_v1")) || [];
 }
@@ -807,7 +938,7 @@ function renderLogSiswa() {
   `).join("");
 }
 
-// === 6. UPLOAD & LINK PPT GLOBAL DI MATERI ===
+// === 7. UPLOAD & LINK PPT GLOBAL DI MATERI ===
 function ambilDaftarPPT() {
   return JSON.parse(localStorage.getItem("leamoo_ppt_v1")) || [];
 }

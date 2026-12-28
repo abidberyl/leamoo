@@ -1,334 +1,490 @@
-// === STUDI KASUS 15 PERTEMUAN (DI TAB AKTIVITAS & TTS) ===
-const KEY_KASUS_15_V2 = "leamoo_kasus15_v2";
-const KEY_KASUS_DONE_V2 = "leamoo_kasus_done_v2";
+// === PETA PERSEBARAN DINASTI & SIMULASI MENJADI KHALIFAH (5 MISI) + DETEKSI HASIL DI DASBOR GURU ===
+const KEY_KHALIFAH_LOCK = "leamoo_khalifah_lock_v1";
+const KEY_KHALIFAH_HASIL = "leamoo_khalifah_hasil_v1";
 
-const dataAwalKasus15 = [
+const dataMisiKhalifah = [
   {
-    id: 1, minggu: "Minggu 1", judul: "Kodifikasi Mushaf Al-Qur'an (Khulafaur Rasyidin)", terkunci: false,
-    skenario: "Wilayah Islam meluas hingga luar Arab dan muncul perselisihan antar-pasukan soal dialek bacaan Al-Qur'an. Sebagai penasihat Khalifah Utsman bin Affan, langkah paling strategis adalah...",
+    id: 1,
+    kode: "Misi 1",
+    dinasti: "Dinasti Umayyah",
+    kota: "Damaskus",
+    era: "661–750 M",
+    wilayah: "Syam, Mesir, Persia, Afrika Utara hingga perbatasan India",
+    tokoh: "Muawiyah bin Abi Sufyan & Abdul Malik bin Marwan",
+    mapX: 430, mapY: 165, warna: "#d97706",
+    judul: "Misi 1: Mengungkap Rahasia Berdirinya Dinasti Umayyah",
+    latar: "Pasca konflik politik tahun 661 M (Amul Jama'ah), kamu ditunjuk memimpin konsolidasi pemerintahan baru di Damaskus. Administrasi masih memakai bahasa Bizantium/Persia dan mata uang asing.",
+    pertanyaan: "Sebagai Khalifah, strategi paling krusial untuk mengokohkan fondasi berdirinya Dinasti Umayyah adalah...",
     opsi: [
-      { teks: "Membentuk tim kodifikasi resmi dari para sahabat penghafal Al-Qur'an untuk menyeragamkan mushaf standar.", benar: true, umpan: "Tepat! Penyeragaman Mushaf Utsmani menjaga keaslian wahyu dan mencegah perpecahan umat." },
-      { teks: "Melarang penduduk non-Arab membaca Al-Qur'an di wilayah perbatasan.", benar: false, umpan: "Kurang tepat. Al-Qur'an bersifat universal untuk seluruh umat manusia." },
-      { teks: "Membiarkan setiap daerah membuat versi bacaan sendiri tanpa standar.", benar: false, umpan: "Berisiko memicu perbedaan teks dan konflik berkepanjangan." }
+      { teks: "Menata birokrasi terpusat di Damaskus, melakukan arabisasi administrasi, dan mencetak mata uang dinar Islam sendiri.", skor: 100, benar: true, dampak: "Kedaulatan politik dan ekonomi menguat! Wilayah Islam berkembang stabil dari Syam hingga Afrika Utara." },
+      { teks: "Menghentikan seluruh aktivitas perdagangan dan birokrasi dengan wilayah luar Arab.", skor: 40, benar: false, dampak: "Isolasi justru melumpuhkan kas Baitul Mal dan memperlemah kendali provinsi." },
+      { teks: "Menghapus jabatan gubernur daerah dan membiarkan tiap wilayah berjalan tanpa koordinasi.", skor: 20, benar: false, dampak: "Tanpa koordinasi pusat, muncul perpecahan cepat di wilayah perbatasan." }
     ]
   },
   {
-    id: 2, minggu: "Minggu 2", judul: "Kemandirian Ekonomi & Birokrasi (Umayyah Damaskus)", terkunci: false,
-    skenario: "Administrasi negara masih memakai bahasa Romawi/Persia dan mata uang asing sehingga rentan tekanan politik. Kebijakan terbaik bagi Khalifah Abdul Malik bin Marwan adalah...",
+    id: 2,
+    kode: "Misi 2",
+    dinasti: "Dinasti Abbasiyah",
+    kota: "Baghdad",
+    era: "750–1258 M",
+    wilayah: "Irak, Persia, Asia Tengah, Syam, Hijaz, dan Mesir",
+    tokoh: "Harun ar-Rasyid, Al-Ma'mun, Ibnu Sina & Al-Khawarizmi",
+    mapX: 525, mapY: 175, warna: "#4f46e5",
+    judul: "Misi 2: Menyelidiki Kejayaan Ilmu Pengetahuan Abbasiyah",
+    latar: "Kota Baghdad (Madinat as-Salam) dipenuhi pedagang dan manuskrip sains dari Yunani, Persia, dan India. Kamu berperan sebagai Khalifah Al-Ma'mun yang ingin membawa umat Islam ke Zaman Keemasan.",
+    pertanyaan: "Kebijakan strategis manakah yang melahirkan lompatan sains, kedokteran, dan matematika di Baghdad?",
     opsi: [
-      { teks: "Melakukan arabisasi administrasi negara dan mencetak mata uang dinar Islam sendiri.", benar: true, umpan: "Tepat! Kebijakan ini memperkuat kedaulatan ekonomi dan identitas kekhalifahan." },
-      { teks: "Menghentikan seluruh perdagangan dengan negara tetangga.", benar: false, umpan: "Isolasi ekonomi justru melemahkan pemasukan negara." },
-      { teks: "Mempertahankan mata uang Bizantium selamanya demi kemudahan.", benar: false, umpan: "Ketergantungan moneter membuat kedaulatan politik rentan." }
+      { teks: "Mendanai Baitul Hikmah sebagai pusat penerjemahan, observatorium, dan riset eksperimental terbuka bagi ilmuwan lintas latar belakang.", skor: 100, benar: true, dampak: "Zaman Keemasan tercapai! Lahir karya besar Al-Khawarizmi, Ibnu Sina, dan Ibnu al-Haitsam." },
+      { teks: "Menyimpan seluruh manuskrip asing di ruang rahasia istana agar tidak dibaca masyarakat.", skor: 30, benar: false, dampak: "Ilmu pengetahuan mandek karena tidak dikaji dan diuji secara terbuka." },
+      { teks: "Melarang pengkajian sains alam dan hanya mengizinkan satu bidang ilmu saja.", skor: 25, benar: false, dampak: "Peradaban kehilangan daya saing di bidang kedokteran, astronomi, dan teknologi." }
     ]
   },
   {
-    id: 3, minggu: "Minggu 3", judul: "Pusat Ilmu di Masyarakat Majemuk (Umayyah Andalusia)", terkunci: false,
-    skenario: "Cordoba dihuni masyarakat Muslim, Kristen, dan Yahudi. Sebagai penguasa Umayyah Andalusia, cara terbaik membangun peradaban unggul adalah...",
+    id: 3,
+    kode: "Misi 3",
+    dinasti: "Umayyah Andalusia",
+    kota: "Cordoba",
+    era: "756–1031 M",
+    wilayah: "Semenanjung Iberia (Spanyol & Portugal)",
+    tokoh: "Abdurrahman ad-Dakhil, Abdurrahman III & Al-Hakam II",
+    mapX: 145, mapY: 130, warna: "#0891b2",
+    judul: "Misi 3: Memecahkan Penyebab Perpecahan Andalusia",
+    latar: "Setelah masa keemasan Cordoba, muncul ambisi kekuasaan antar-elit istana, fanatisme etnis (Arab, Berber, Muwalladun), dan melemahnya otoritas pusat hingga memicu terpecahnya Andalusia menjadi Muluk ath-Thawaif (1031 M).",
+    pertanyaan: "Sebagai Khalifah di Cordoba, langkah penyelamatan utama untuk mencegah keruntuhan dan perpecahan adalah...",
     opsi: [
-      { teks: "Membuka perpustakaan, mendanai riset, dan mendorong kolaborasi ilmuwan lintas agama secara toleran.", benar: true, umpan: "Tepat! Toleransi intelektual menjadikan Cordoba mercusuar ilmu pengetahuan Eropa." },
-      { teks: "Menutup akses pendidikan bagi kelompok minoritas.", benar: false, umpan: "Diskriminasi menghambat pertumbuhan ilmu pengetahuan." },
-      { teks: "Memangkas anggaran perpustakaan demi fokus membangun benteng perang saja.", benar: false, umpan: "Kekuatan militer tanpa ilmu tidak akan melahirkan peradaban besar." }
+      { teks: "Menegakkan keadilan lintas etnis, menyatukan koalisi pemimpin daerah, dan memperkuat persatuan militer serta intelektual.", skor: 100, benar: true, dampak: "Kohesi sosial terjaga! Andalusia terhindar dari perang saudara Muluk ath-Thawaif yang melemahkan umat." },
+      { teks: "Membiarkan setiap gubernur kota berperang satu sama lain demi memperebutkan pajak.", skor: 15, benar: false, dampak: "Konflik internal membuka celah bagi kekuatan luar untuk merebut kota-kota Andalusia satu per satu." },
+      { teks: "Menutup perpustakaan Cordoba dan menaikkan pajak rakyat kecil secara sepihak.", skor: 25, benar: false, dampak: "Kepercayaan rakyat runtuh dan pemberontakan lokal meluas." }
     ]
   },
   {
-    id: 4, minggu: "Minggu 4", judul: "Mengelola Warisan Ilmu di Baitul Hikmah (Abbasiyah)", terkunci: false,
-    skenario: "Ratusan manuskrip sains Yunani, Persia, dan India masuk ke Baghdad. Kebijakan paling visioner bagi Khalifah al-Ma'mun adalah...",
+    id: 4,
+    kode: "Misi 4",
+    dinasti: "Dinasti Ayyubiyah",
+    kota: "Kairo & Yerusalem",
+    era: "1171–1250 M",
+    wilayah: "Mesir, Suriah, Palestina, Yaman, dan Hijaz",
+    tokoh: "Shalahuddin al-Ayyubi",
+    mapX: 405, mapY: 215, warna: "#059669",
+    judul: "Misi 4: Menelusuri Strategi Kepemimpinan Salahuddin Al-Ayyubi",
+    latar: "Wilayah Mesir dan Suriah terpecah menghadapi Perang Salib. Setelah kamu berhasil menyatukan kekuatan dan memenangkan Pertempuran Hattin (1187 M), pasukanmu memasuki kota Yerusalem.",
+    pertanyaan: "Keputusan kepemimpinan manakah yang mencerminkan strategi dan akhlak agung Shalahuddin al-Ayyubi?",
     opsi: [
-      { teks: "Menerjemahkan, mengkritisi secara empiris, dan mengembangkannya menjadi disiplin ilmu baru.", benar: true, umpan: "Tepat! Sikap kritis-kreatif inilah yang melahirkan Zaman Keemasan Islam." },
-      { teks: "Menolak seluruh buku dari luar Arab karena dianggap tidak bermanfaat.", benar: false, umpan: "Sikap tertutup terhadap ilmu membuat peradaban tertinggal." },
-      { teks: "Menyimpan manuskrip secara rahasia agar tidak dibaca ilmuwan.", benar: false, umpan: "Ilmu hanya berkembang jika dibuka untuk dikaji dan diuji bersama." }
+      { teks: "Mempersatukan Mesir-Syam terlebih dahulu, memajukan madrasah, serta menjamin keselamatan warga sipil dan rumah ibadah lintas agama di Yerusalem.", skor: 100, benar: true, dampak: "Dunia menghormati etika kemanusiaan Islam! Kepemimpinan Ayyubiyah dikenang sebagai teladan keadilan." },
+      { teks: "Melakukan pembalasan dendam terhadap seluruh penduduk sipil di dalam kota.", skor: 10, benar: false, dampak: "Bertentangan dengan etika perang Islam dan memicu siklus kebencian berkepanjangan." },
+      { teks: "Menyerang langsung tanpa menyatukan dukungan wilayah Mesir dan Suriah terlebih dahulu.", skor: 35, benar: false, dampak: "Pasukan kekurangan logistik dan persatuan untuk menghadapi koalisi besar." }
     ]
   },
   {
-    id: 5, minggu: "Minggu 5", judul: "Menerapkan Metode Ilmiah (Ilmuwan Era Abbasiyah)", terkunci: false,
-    skenario: "Muncul perdebatan teori optik dan pengobatan yang hanya berdasar dugaan tanpa bukti nyata. Sebagai murid Ibnu al-Haitsam dan Ibnu Sina, pendekatan yang harus ditempuh adalah...",
+    id: 5,
+    kode: "Misi 5",
+    dinasti: "Imperium Turki Utsmani",
+    kota: "Istanbul (Konstantinopel)",
+    era: "1299–1924 M",
+    wilayah: "Anatolia, Balkan (Eropa Tenggara), Timur Tengah & Afrika Utara",
+    tokoh: "Muhammad al-Fatih & Sulaiman al-Qanuni",
+    mapX: 375, mapY: 112, warna: "#e11d48",
+    judul: "Misi 5: Menganalisis Faktor Kemunduran Dinasti Utsmaniyah",
+    latar: "Memasuki abad ke-18 hingga ke-19, Imperium Utsmani menghadapi ketertinggalan teknologi sains-militer dari Eropa, korupsi birokrasi, utang luar negeri, dan melemahnya disiplin pasukan Janissary.",
+    pertanyaan: "Sebagai Sultan pembaru, diagnosis dan langkah reformasi paling tepat untuk mengatasi kemunduran Utsmaniyah adalah...",
     opsi: [
-      { teks: "Melakukan observasi klinis dan eksperimen terukur sebelum menarik kesimpulan ilmiah.", benar: true, umpan: "Tepat! Metode eksperimental empiris adalah warisan terbesar ilmuwan Muslim bagi sains modern." },
-      { teks: "Mengikuti pendapat tokoh lama tanpa perlu menguji kebenarannya.", benar: false, umpan: "Taklid buta dalam sains menghambat lahirnya penemuan baru." },
-      { teks: "Menentukan kebenaran teori berdasarkan suara terbanyak semata.", benar: false, umpan: "Kebenaran sains harus dibuktikan melalui data dan eksperimen." }
-    ]
-  },
-  {
-    id: 6, minggu: "Minggu 6", judul: "Lembaga Pendidikan Berkelanjutan (Dinasti Fatimiyah)", terkunci: false,
-    skenario: "Kota baru Kairo membutuhkan institusi yang tidak sekadar tempat ibadah, tetapi juga pencetak ulama dan intelektual lintas generasi. Solusi terbaik adalah...",
-    opsi: [
-      { teks: "Mendirikan Masjid-Universitas (Al-Azhar) lengkap dengan perpustakaan dan sistem wakaf beasiswa.", benar: true, umpan: "Tepat! Model wakaf pendidikan membuat Al-Azhar bertahan lebih dari 1.000 tahun." },
-      { teks: "Hanya membangun istana megah tanpa fasilitas pendidikan publik.", benar: false, umpan: "Istana bisa runtuh, sedangkan lembaga pendidikan mewariskan peradaban." },
-      { teks: "Membatasi pendidikan hanya untuk kalangan keluarga bangsawan.", benar: false, umpan: "Eksklusivitas menghambat lahirnya ulama besar dari berbagai lapisan masyarakat." }
-    ]
-  },
-  {
-    id: 7, minggu: "Minggu 7", judul: "Etika Kemenangan di Yerusalem (Dinasti Ayyubiyah)", terkunci: false,
-    skenario: "Pasukanmu berhasil membebaskan Yerusalem (1187 M) setelah sebelumnya warga Muslim pernah dibantai pada Perang Salib I. Sebagai Shalahuddin al-Ayyubi, keputusan terbaik adalah...",
-    opsi: [
-      { teks: "Menjamin keselamatan warga sipil, melarang balas dendam, dan melindungi tempat ibadah lintas agama.", benar: true, umpan: "Tepat! Sikap ksatria ini membuat dunia menghormati etika kemanusiaan dalam Islam." },
-      { teks: "Melakukan pembalasan setimpal terhadap seluruh penduduk kota.", benar: false, umpan: "Balas dendam bertentangan dengan akhlak Islam dan memicu siklus kebencian." },
-      { teks: "Menghancurkan seluruh situs ibadah bersejarah di dalam kota.", benar: false, umpan: "Merusak rumah ibadah dilarang keras dalam etika perang Islam." }
-    ]
-  },
-  {
-    id: 8, minggu: "Minggu 8", judul: "Mencegah Keruntuhan Akibat Disintegrasi (Refleksi 1258 M)", terkunci: false,
-    skenario: "Pasukan Mongol pimpinan Hulagu Khan kian dekat ke Baghdad, sementara para pejabat istana sibuk berkonflik sektarian. Pelajaran strategis utama untuk menyelamatkan negara adalah...",
-    opsi: [
-      { teks: "Menghentikan konflik internal, menyatukan barisan antar-wilayah, dan memperkuat pertahanan serta diplomasi.", benar: true, umpan: "Tepat! Runtuhnya Baghdad membuktikan bahwa perpecahan internal jauh lebih mematikan daripada musuh luar." },
-      { teks: "Membiarkan konflik internal berjalan selama istana masih aman.", benar: false, umpan: "Pengabaian konflik elit mempercepat kehancuran pusat negara." },
-      { teks: "Menyerahkan keamanan kota sepenuhnya pada keberuntungan.", benar: false, umpan: "Ketahanan peradaban menuntut perencanaan matang dan persatuan." }
-    ]
-  },
-  {
-    id: 9, minggu: "Minggu 9", judul: "Menghadapi Ultimatum Mongol (Dinasti Mamluk)", terkunci: false,
-    skenario: "Utusan Mongol menuntut Mesir menyerah tanpa syarat setelah Baghdad hancur. Sebagai Sultan Qutuz dan Panglima Baibars, strategi paling tepat adalah...",
-    opsi: [
-      { teks: "Menyatukan pasukan yang disiplin, menyusun taktik penyergapan di lembah Ain Jalut, dan menyerang lebih dulu.", benar: true, umpan: "Tepat! Taktik cerdas di Ain Jalut (1260 M) mematahkan mitos tak terkalahkannya pasukan Mongol." },
-      { teks: "Menyerah tanpa perlawanan demi menghindari pertempuran.", benar: false, umpan: "Menyerah hanya membuka jalan kehancuran Mesir dan Tanah Suci." },
-      { teks: "Menunggu musuh menghancurkan wilayah Syam tanpa persiapan.", benar: false, umpan: "Sikap pasif memberi keuntungan penuh kepada pasukan Mongol." }
-    ]
-  },
-  {
-    id: 10, minggu: "Minggu 10", judul: "Mengelola Wilayah Lintas Tiga Benua (Turki Utsmani)", terkunci: false,
-    skenario: "Pasca penaklukan Konstantinopel (1453 M), wilayah Utsmani mencakup beragam etnis dan agama di Eropa, Asia, dan Afrika. Sistem tata kelola paling stabil adalah...",
-    opsi: [
-      { teks: "Menerapkan sistem Millet yang memberi otonomi hukum, agama, dan sosial bagi komunitas non-Muslim.", benar: true, umpan: "Tepat! Sistem Millet menjaga stabilitas imperium Utsmani selama berabad-abad." },
-      { teks: "Memaksa seluruh penduduk mengubah bahasa dan adat dalam sekejap.", benar: false, umpan: "Pemaksaan budaya justru memicu pemberontakan di banyak provinsi." },
-      { teks: "Menghapus hukum tertulis dan memerintah tanpa undang-undang baku.", benar: false, umpan: "Negara besar membutuhkan kodifikasi hukum (seperti Qanun) agar adil." }
-    ]
-  },
-  {
-    id: 11, minggu: "Minggu 11", judul: "Identitas Budaya & Ekonomi Global (Dinasti Safawi)", terkunci: false,
-    skenario: "Shah Abbas I ingin menjadikan Isfahan pusat diplomasi dan ekonomi dunia yang disegani. Kebijakan paling efektif adalah...",
-    opsi: [
-      { teks: "Menata arsitektur kota secara terpadu, memajukan industri seni/karpet, dan membuka jalur dagang internasional.", benar: true, umpan: "Tepat! Strategi ini membuat Isfahan dijuluki 'Nisf-e Jahan' (Separuh Dunia)." },
-      { teks: "Menutup jalur dagang Jalur Sutra dari pedagang asing.", benar: false, umpan: "Menutup perdagangan akan mematikan perekonomian kota." },
-      { teks: "Mengabaikan seni, arsitektur, dan pendidikan filsafat.", benar: false, umpan: "Kemajuan budaya dan ilmu adalah daya tarik utama peradaban Safawi." }
-    ]
-  },
-  {
-    id: 12, minggu: "Minggu 12", judul: "Memimpin Masyarakat Majemuk (Dinasti Mughal)", terkunci: false,
-    skenario: "Di India, mayoritas penduduk beragama Hindu sedangkan penguasa Mughal beragama Islam. Kebijakan paling bijak seperti yang ditempuh Sultan Akbar adalah...",
-    opsi: [
-      { teks: "Menerapkan kepemimpinan inklusif (Sulh-i Kul), menjamin kebebasan beribadah, dan melibatkan tokoh lintas agama.", benar: true, umpan: "Tepat! Pendekatan inklusif menciptakan stabilitas politik dan kemakmuran sosial." },
-      { teks: "Menaikkan pajak secara ekstrem khusus bagi penduduk lokal.", benar: false, umpan: "Kebijakan diskriminatif memicu ketidakstabilan dan pemberontakan." },
-      { teks: "Melarang dialog antar-pemuka agama di wilayah kerajaan.", benar: false, umpan: "Dialog yang sehat justru mencegah kesalahpahaman sosial." }
-    ]
-  },
-  {
-    id: 13, minggu: "Minggu 13", judul: "Strategi Dakwah Maritim Nusantara (Pasai & Aceh)", terkunci: false,
-    skenario: "Sebagai ulama dan pedagang Muslim yang tiba di pelabuhan Sumatera abad ke-13 hingga ke-16, cara paling efektif menyebarkan Islam adalah...",
-    opsi: [
-      { teks: "Menunjukkan akhlak jujur dalam berdagang, membangun dayah/pesantren, dan menulis kitab berbahasa Melayu-Jawi.", benar: true, umpan: "Tepat! Dakwah damai dan literasi keilmuan membuat Islam diterima luas di Nusantara." },
-      { teks: "Menggunakan paksaan bersenjata terhadap penduduk pesisir.", benar: false, umpan: "Sejarah mencatat Islam masuk ke Nusantara secara damai, bukan paksaan." },
-      { teks: "Menolak berinteraksi dengan masyarakat lokal.", benar: false, umpan: "Dakwah membutuhkan komunikasi hangat dan keteladanan di tengah masyarakat." }
-    ]
-  },
-  {
-    id: 14, minggu: "Minggu 14", judul: "Dakwah Kultural di Jawa (Demak & Wali Songo)", terkunci: false,
-    skenario: "Masyarakat Jawa memiliki tradisi seni wayang dan tembang yang sangat mengakar. Strategi dakwah paling bijak ala Wali Songo adalah...",
-    opsi: [
-      { teks: "Melakukan akulturasi budaya: mengisi wayang, tembang, dan arsitektur masjid dengan nilai tauhid secara santun.", benar: true, umpan: "Tepat! Akulturasi kultural membuat Islam menyatu harmonis dengan masyarakat Jawa." },
-      { teks: "Menghapus seluruh tradisi lokal secara kasar dan mendadak.", benar: false, umpan: "Pendekatan konfrontatif justru menimbulkan penolakan masyarakat." },
-      { teks: "Mengubah ajaran pokok akidah agar sama persis dengan kepercayaan lama.", benar: false, umpan: "Akulturasi tetap menjaga kemurnian tauhid sambil merangkul bentuk budaya yang baik." }
-    ]
-  },
-  {
-    id: 15, minggu: "Minggu 15", judul: "Menjawab Tantangan Modernitas (Era Pembaruan Islam)", terkunci: false,
-    skenario: "Umat Islam menghadapi ketertinggalan pendidikan dan tekanan kolonialisme. Langkah pembaruan (tajdid) paling berdampak seperti K.H. Ahmad Dahlan & K.H. Hasyim Asy'ari adalah...",
-    opsi: [
-      { teks: "Memperkuat pendidikan Islam modern dan pesantren, memadukan ilmu agama dengan sains, serta membangun organisasi umat.", benar: true, umpan: "Tepat! Sinergi pendidikan, keulamaan, dan organisasi menjadi kunci kebangkitan umat dan bangsa." },
-      { teks: "Menolak seluruh ilmu pengetahuan modern karena dianggap berasal dari Barat.", benar: false, umpan: "Sains modern banyak berakar dari peradaban Islam klasik dan wajib dikuasai kembali." },
-      { teks: "Bercerai-berai tanpa membangun lembaga pendidikan bersama.", benar: false, umpan: "Perjuangan kemajuan umat membutuhkan gerakan kolektif yang terorganisir." }
+      { teks: "Mereformasi pendidikan sains-teknologi, membenahi birokrasi dari korupsi, memodernisasi hukum & militer, serta menjaga kedaulatan ekonomi.", skor: 100, benar: true, dampak: "Akar kemunduran teratasi! Kemajuan sains dan tata kelola bersih menjadi kunci ketahanan negara modern." },
+      { teks: "Menolak seluruh perkembangan sains modern dan mempertahankan birokrasi yang korup.", skor: 15, benar: false, dampak: "Ketertinggalan semakin parah hingga imperium dijuluki 'The Sick Man of Europe'." },
+      { teks: "Meminjam utang luar negeri tanpa batas hanya untuk membangun kemewahan istana.", skor: 20, benar: false, dampak: "Krisis fiskal menyerahkan kendali ekonomi negara kepada kekuatan kolonial asing." }
     ]
   }
 ];
 
-let skAktifIdx = 0;
+let misiAktifIdx = 0;
 
-function isGuruKasus() {
+function isGuruKhalifah() {
   const u = JSON.parse(localStorage.getItem("leamoo_user_v1")) || null;
   return u ? u.role === "guru" : (typeof state !== "undefined" && state.role === "guru");
 }
 
-function ambilDaftarKasus() {
-  const saved = JSON.parse(localStorage.getItem(KEY_KASUS_15_V2));
-  if (saved && Array.isArray(saved) && saved.length === 15) return saved;
-  localStorage.setItem(KEY_KASUS_15_V2, JSON.stringify(dataAwalKasus15));
-  return JSON.parse(JSON.stringify(dataAwalKasus15));
+function ambilUserKhalifah() {
+  return JSON.parse(localStorage.getItem("leamoo_user_v1")) || { nama: "Siswa", email: "siswa@leamoo.id", role: "siswa" };
 }
 
-function simpanDaftarKasus(daftar) {
-  localStorage.setItem(KEY_KASUS_15_V2, JSON.stringify(daftar));
+function escKh(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function ambilKasusSelesaiUser() {
-  const u = JSON.parse(localStorage.getItem("leamoo_user_v1")) || { email: "tamu" };
-  const semua = JSON.parse(localStorage.getItem(KEY_KASUS_DONE_V2)) || {};
-  return semua[u.email] || {};
+function ambilKunciMisiMap() {
+  return JSON.parse(localStorage.getItem(KEY_KHALIFAH_LOCK)) || {};
 }
 
-function tandaiKasusSelesaiUser(kasusId) {
-  const u = JSON.parse(localStorage.getItem("leamoo_user_v1")) || { email: "tamu" };
-  const semua = JSON.parse(localStorage.getItem(KEY_KASUS_DONE_V2)) || {};
-  if (!semua[u.email]) semua[u.email] = {};
-  const baruPertama = !semua[u.email][kasusId];
-  semua[u.email][kasusId] = true;
-  localStorage.setItem(KEY_KASUS_DONE_V2, JSON.stringify(semua));
+function simpanKunciMisiMap(map) {
+  localStorage.setItem(KEY_KHALIFAH_LOCK, JSON.stringify(map));
+}
+
+function ambilSemuaHasilKhalifah() {
+  return JSON.parse(localStorage.getItem(KEY_KHALIFAH_HASIL)) || {};
+}
+
+function simpanHasilMisiUser(misiId, dataJawaban) {
+  const user = ambilUserKhalifah();
+  const semua = ambilSemuaHasilKhalifah();
+  if (!semua[user.email]) {
+    semua[user.email] = { nama: user.nama, email: user.email, misi: {}, terakhirUpdate: "" };
+  }
+  semua[user.email].nama = user.nama;
+  const baruPertama = !semua[user.email].misi[misiId];
+  semua[user.email].misi[misiId] = dataJawaban;
+  semua[user.email].terakhirUpdate = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  localStorage.setItem(KEY_KHALIFAH_HASIL, JSON.stringify(semua));
   return baruPertama;
+}
+
+function renderPetaDinastiSVG(aktifIdx, hasilUserMap, kunciMap, isGuru) {
+  return `
+    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 border border-indigo-500/30 text-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 uppercase">🗺️ Peta Persebaran Dinasti Utama</span>
+          <h4 class="text-sm sm:text-base font-extrabold mt-1">Klik Titik Wilayah di Peta untuk Membuka Misi Khalifah</h4>
+        </div>
+        <span class="text-[11px] text-slate-300 font-semibold">5 Pusat Peradaban Islam</span>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 680 275" class="w-full min-w-[480px] h-auto rounded-xl bg-[#0c1a2e] border border-slate-700/80">
+          <!-- Garis Lintang & Bujur Halus -->
+          <g stroke="#1e3a5f" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.5">
+            <line x1="0" y1="70" x2="680" y2="70"/><line x1="0" y1="140" x2="680" y2="140"/><line x1="0" y1="210" x2="680" y2="210"/>
+            <line x1="170" y1="0" x2="170" y2="275"/><line x1="340" y1="0" x2="340" y2="275"/><line x1="510" y1="0" x2="510" y2="275"/>
+          </g>
+
+          <!-- Siluet Benua (Eropa Selatan, Afrika Utara, Timur Tengah, Persia) -->
+          <path d="M55,95 L165,85 L220,105 L285,82 L390,85 L465,100 L595,95 L645,140 L615,215 L535,235 L460,200 L425,250 L360,255 L295,215 L155,210 L85,180 Z"
+            fill="#162d47" stroke="#2e527a" stroke-width="1.5"/>
+          <!-- Laut Mediterania -->
+          <path d="M175,135 Q275,120 375,148 Q330,175 215,172 Z" fill="#0b223d" stroke="#254c73" stroke-width="1"/>
+          <text x="270" y="158" fill="#648bb3" font-size="9" font-style="italic" text-anchor="middle">Laut Mediterania</text>
+
+          <!-- Jalur Persebaran Dinasti -->
+          <path d="M430,165 Q480,150 525,175 M430,165 Q285,115 145,130 M430,165 L405,215 M430,165 L375,112"
+            fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.65"/>
+
+          <!-- Pin Interaktif 5 Dinasti -->
+          ${dataMisiKhalifah.map((m, idx) => {
+            const aktif = idx === aktifIdx;
+            const selesai = Boolean(hasilUserMap[m.id]);
+            const terkunci = Boolean(kunciMap[m.id]);
+            const radius = aktif ? 13 : 9;
+            return `
+              <g onclick="pilihMisiKhalifah(${idx})" style="cursor:pointer;">
+                ${aktif ? `<circle cx="${m.mapX}" cy="${m.mapY}" r="20" fill="${m.warna}" opacity="0.28"/>` : ""}
+                <circle cx="${m.mapX}" cy="${m.mapY}" r="${radius}" fill="${terkunci && !isGuru ? "#64748b" : m.warna}" stroke="#ffffff" stroke-width="${aktif ? 3 : 2}"/>
+                <text x="${m.mapX}" y="${m.mapY + 3.5}" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">${terkunci && !isGuru ? "🔒" : (selesai ? "✓" : m.id)}</text>
+                <rect x="${m.mapX - 48}" y="${m.mapY + 15}" width="96" height="17" rx="5" fill="#0f172a" opacity="0.88"/>
+                <text x="${m.mapX}" y="${m.mapY + 26.5}" fill="${aktif ? "#fcd34d" : "#e2e8f0"}" font-size="8.5" font-weight="bold" text-anchor="middle">${m.kota}</text>
+              </g>
+            `;
+          }).join("")}
+        </svg>
+      </div>
+    </div>
+  `;
 }
 
 function renderStudiKasusTabAktivitas() {
   const wadah = document.getElementById("sub-kasus");
   if (!wadah) return;
 
-  const isGuru = isGuruKasus();
-  const daftar = ambilDaftarKasus();
-  const selesaiMap = ambilKasusSelesaiUser();
-  const k = daftar[skAktifIdx] || daftar[0];
-  const terkunciSiswa = k.terkunci && !isGuru;
-  const jumlahSelesai = Object.keys(selesaiMap).length;
+  const isGuru = isGuruKhalifah();
+  const user = ambilUserKhalifah();
+  const kunciMap = ambilKunciMisiMap();
+  const semuaHasil = ambilSemuaHasilKhalifah();
+  const hasilSaya = (semuaHasil[user.email] && semuaHasil[user.email].misi) ? semuaHasil[user.email].misi : {};
+  const m = dataMisiKhalifah[misiAktifIdx] || dataMisiKhalifah[0];
+  const misiTerkunci = Boolean(kunciMap[m.id]);
+  const terkunciUntukSiswa = misiTerkunci && !isGuru;
+  const jumlahSelesaiSaya = Object.keys(hasilSaya).length;
 
-  const tombolMinggu = daftar.map((item, i) => {
-    const done = Boolean(selesaiMap[item.id]);
+  // Hitung rata-rata skor simulasi siswa aktif
+  const nilaiArr = Object.values(hasilSaya).map(h => h.skor);
+  const rataSkorSaya = nilaiArr.length ? Math.round(nilaiArr.reduce((a, b) => a + b, 0) / nilaiArr.length) : 0;
+
+  // Ubah label tombol sub-tab agar mencerminkan fitur baru
+  const btnTabKasus = document.getElementById("btn-sub-kasus");
+  if (btnTabKasus) btnTabKasus.innerText = "Peta & Simulasi Khalifah";
+
+  const tombolMisiHtml = dataMisiKhalifah.map((item, i) => {
+    const done = Boolean(hasilSaya[item.id]);
+    const locked = Boolean(kunciMap[item.id]);
     return `
-      <button onclick="pilihStudiKasus(${i})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
-        i === skAktifIdx
+      <button onclick="pilihMisiKhalifah(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+        i === misiAktifIdx
           ? "bg-indigo-600 text-white shadow-xs"
-          : item.terkunci
+          : locked
           ? "bg-slate-200 text-slate-500"
           : done
-          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
           : "bg-slate-100 text-slate-700 hover:bg-indigo-50"
       }">
-        ${item.terkunci ? "🔒 " : done ? "✓ " : ""}M${i + 1}
+        ${locked ? "🔒 " : done ? "✓ " : ""}${item.kode}: ${item.dinasti.replace("Dinasti ", "").replace("Imperium ", "")}
       </button>
     `;
   }).join("");
 
-  wadah.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <div>
-        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700">
-          Studi Kasus 15 Pertemuan (${jumlahSelesai}/15 Selesai • +20 XP/Kasus)
-        </span>
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-2">${k.minggu}: ${k.judul}</h3>
-      </div>
-      ${isGuru ? `
+  // Panel Hasil Siswa untuk Mode Guru
+  const daftarMuridHasil = Object.values(semuaHasil);
+  const panelRekapGuruHtml = isGuru ? `
+    <div class="mt-5 p-5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="text-sm font-extrabold text-amber-950">👨‍🏫 Deteksi Hasil Simulasi Khalifah Siswa (${daftarMuridHasil.length} siswa)</h4>
+          <p class="text-[11px] text-amber-800">Hasil setiap misi yang dikerjakan murid otomatis masuk ke sini dan ke Dashboard Guru.</p>
+        </div>
         <div class="flex flex-wrap gap-1.5">
-          <button onclick="editStudiKasusGuru(${skAktifIdx})" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200">✏️ Edit Kasus</button>
-          <button onclick="toggleKunciStudiKasus(${skAktifIdx})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${k.terkunci ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
-            ${k.terkunci ? "🔓 Buka Kasus" : "🔒 Tutup Kasus"}
-          </button>
-          <button onclick="aturSemuaStudiKasus(false)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">🔓 Buka Semua</button>
-          <button onclick="aturSemuaStudiKasus(true)" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">🔒 Tutup Semua</button>
-        </div>` : ""}
+          <button onclick="aturKunciSemuaMisi(false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">🔓 Buka Semua Misi</button>
+          <button onclick="aturKunciSemuaMisi(true)" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">🔒 Kunci Semua Misi</button>
+        </div>
+      </div>
+
+      ${daftarMuridHasil.length === 0
+        ? `<p class="text-xs text-amber-900/70 italic bg-white p-3.5 rounded-xl border border-amber-100">Belum ada murid yang menyelesaikan Misi Simulasi Khalifah.</p>`
+        : `<div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            ${daftarMuridHasil.map(s => {
+              const listMisi = Object.entries(s.misi || {});
+              const avg = listMisi.length ? Math.round(listMisi.reduce((a, [, v]) => a + v.skor, 0) / listMisi.length) : 0;
+              return `
+                <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-extrabold text-slate-800">${escKh(s.nama)}</span>
+                      <span class="text-[11px] text-indigo-600">(${escKh(s.email)})</span>
+                      <span class="text-[10px] text-slate-400">• ${escKh(s.terakhirUpdate)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${listMisi.length}/5 Misi</span>
+                      <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Rata-rata: ${avg}/100</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${dataMisiKhalifah.map(dm => {
+                      const h = s.misi ? s.misi[dm.id] : null;
+                      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${h ? (h.benar ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-amber-50 text-amber-700 border border-amber-200") : "bg-slate-100 text-slate-400"}">
+                        M${dm.id}: ${h ? `${h.skor} poin` : "Belum"}
+                      </span>`;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>`
+      }
+    </div>
+  ` : "";
+
+  const hasilMisiIni = hasilSaya[m.id];
+
+  wadah.innerHTML = `
+    <div class="space-y-4">
+      <!-- 1. PETA PERSEBARAN DINASTI -->
+      ${renderPetaDinastiSVG(misiAktifIdx, hasilSaya, kunciMap, isGuru)}
+
+      <!-- 2. SIMULASI MENJADI KHALIFAH (5 MISI UTAMA) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800">
+              👑 Simulasi Menjadi Khalifah (${jumlahSelesaiSaya}/5 Misi Selesai • Rata-rata: ${rataSkorSaya}/100)
+            </span>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-2">${m.judul}</h3>
+          </div>
+          ${isGuru ? `
+            <button onclick="toggleKunciMisiKhalifah(${m.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${misiTerkunci ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+              ${misiTerkunci ? "🔓 Buka Misi Ini" : "🔒 Kunci Misi Ini"}
+            </button>` : ""}
+        </div>
+
+        <!-- Bar Pilih Misi 1 - 5 -->
+        <div class="flex flex-wrap gap-1.5">${tombolMisiHtml}</div>
+
+        <!-- Info Wilayah Dinasti -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Pusat &amp; Era</p>
+            <p class="font-extrabold text-slate-800 mt-0.5">${m.kota} (${m.era})</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Wilayah Persebaran</p>
+            <p class="font-bold text-slate-700 mt-0.5">${m.wilayah}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Tokoh Kunci</p>
+            <p class="font-bold text-slate-700 mt-0.5">${m.tokoh}</p>
+          </div>
+        </div>
+
+        ${terkunciUntukSiswa ? `
+          <div class="p-7 rounded-2xl bg-slate-100 border border-slate-200 text-center space-y-1.5">
+            <span class="text-3xl">🔒</span>
+            <p class="text-sm font-extrabold text-slate-700">${m.kode} sedang dikunci oleh Guru.</p>
+            <p class="text-xs text-slate-500">Pilih misi lain yang terbuka atau tunggu Guru membukanya.</p>
+          </div>
+        ` : `
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+            <p class="text-[11px] font-extrabold text-indigo-800 uppercase">📜 Situasi Kekhalifahan</p>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${m.latar}</p>
+            <p class="text-xs sm:text-sm font-extrabold text-slate-900 pt-1">${m.pertanyaan}</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${m.opsi.map((op, i) => `
+              <button onclick="putuskanMisiKhalifah(${misiAktifIdx}, ${i})" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50 text-xs sm:text-sm font-medium transition">
+                <b>${String.fromCharCode(65 + i)}.</b> ${op.teks}
+                ${isGuru && op.benar ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">✓ Keputusan Terbaik</span>` : ""}
+              </button>
+            `).join("")}
+          </div>
+
+          ${hasilMisiIni ? `
+            <div class="p-4 rounded-xl border text-xs sm:text-sm font-semibold ${hasilMisiIni.benar ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}">
+              <p class="font-extrabold">${hasilMisiIni.benar ? "✅ Keputusan Khalifah Tepat!" : "⚠️ Keputusan Masih Bisa Diperbaiki"} (Skor Misi: ${hasilMisiIni.skor}/100)</p>
+              <p class="mt-1 font-normal">${escKh(hasilMisiIni.dampak)}</p>
+              <p class="text-[11px] opacity-75 mt-1">✓ Hasil misimu sudah otomatis terdeteksi di Dashboard Guru.</p>
+            </div>
+          ` : ""}
+        `}
+      </div>
+
+      ${panelRekapGuruHtml}
+    </div>
+  `;
+
+  renderRekapDasborGuruGabungan();
+}
+
+function pilihMisiKhalifah(idx) {
+  misiAktifIdx = idx;
+  renderStudiKasusTabAktivitas();
+}
+
+function putuskanMisiKhalifah(idxMisi, idxOpsi) {
+  const m = dataMisiKhalifah[idxMisi];
+  const op = m.opsi[idxOpsi];
+  const kunciMap = ambilKunciMisiMap();
+  if (kunciMap[m.id] && !isGuruKhalifah()) return alert("Misi ini sedang dikunci oleh Guru.");
+
+  const baruPertama = simpanHasilMisiUser(m.id, {
+    judul: m.kode,
+    skor: op.skor,
+    benar: op.benar,
+    dampak: op.dampak,
+    pilihan: op.teks
+  });
+
+  if (baruPertama && typeof tambahXPSiswaAktif === "function") {
+    tambahXPSiswaAktif(op.benar ? 30 : 10);
+  }
+
+  renderStudiKasusTabAktivitas();
+}
+
+function toggleKunciMisiKhalifah(misiId) {
+  if (!isGuruKhalifah()) return;
+  const map = ambilKunciMisiMap();
+  map[misiId] = !map[misiId];
+  simpanKunciMisiMap(map);
+  renderStudiKasusTabAktivitas();
+}
+
+function aturKunciSemuaMisi(kunci) {
+  if (!isGuruKhalifah()) return;
+  if (!confirm(kunci ? "Kunci semua 5 Misi Simulasi Khalifah untuk murid?" : "Buka semua 5 Misi Simulasi Khalifah untuk murid?")) return;
+  const map = {};
+  dataMisiKhalifah.forEach(m => (map[m.id] = kunci));
+  simpanKunciMisiMap(map);
+  renderStudiKasusTabAktivitas();
+}
+
+// === PANEL DETEKSI OTOMATIS DI DASHBOARD GURU (#panelGuru) ===
+function renderRekapDasborGuruGabungan() {
+  const panelGuru = document.getElementById("panelGuru");
+  if (!panelGuru || !isGuruKhalifah()) return;
+
+  let box = document.getElementById("rekapKhalifahDanTTSDasborGuru");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "rekapKhalifahDanTTSDasborGuru";
+    box.className = "pt-4 border-t border-amber-200 space-y-3";
+    panelGuru.appendChild(box);
+  }
+
+  const hasilKhalifah = Object.values(ambilSemuaHasilKhalifah());
+  const hasilTTS = JSON.parse(localStorage.getItem("leamoo_tts_submit_v2")) || [];
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-bold text-amber-950 text-base">5. Hasil Simulasi Khalifah (5 Misi) &amp; Tugas TTS Murid</h2>
+        <p class="text-[11px] text-amber-800">Terdeteksi otomatis setiap kali siswa menyelesaikan misi atau mengumpulkan TTS.</p>
+      </div>
+      <div class="flex gap-1.5">
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">👑 ${hasilKhalifah.length} Siswa Misi</span>
+        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🧩 ${hasilTTS.length} Tugas TTS</span>
+      </div>
     </div>
 
-    <div class="flex flex-wrap gap-1.5 mb-4">${tombolMinggu}</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <!-- Ringkasan Simulasi Khalifah -->
+      <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2">
+        <p class="text-xs font-extrabold text-slate-800">👑 Rekap Simulasi Khalifah (Misi 1–5)</p>
+        ${hasilKhalifah.length === 0
+          ? `<p class="text-[11px] text-slate-400 italic">Belum ada murid yang menyelesaikan misi.</p>`
+          : hasilKhalifah.map(s => {
+              const arr = Object.values(s.misi || {});
+              const avg = arr.length ? Math.round(arr.reduce((a, b) => a + b.skor, 0) / arr.length) : 0;
+              return `
+                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+                  <div class="min-w-0">
+                    <p class="font-bold text-slate-800 truncate">${escKh(s.nama)}</p>
+                    <p class="text-[10px] text-indigo-600 truncate">${escKh(s.email)}</p>
+                  </div>
+                  <span class="font-extrabold text-emerald-700 shrink-0">${arr.length}/5 Misi • ${avg}/100</span>
+                </div>`;
+            }).join("")
+        }
+      </div>
 
-    ${terkunciSiswa ? `
-      <div class="p-7 rounded-2xl bg-slate-100 border border-slate-200 text-center">
-        <span class="text-3xl">🔒</span>
-        <p class="text-sm font-bold text-slate-700 mt-2">Studi Kasus ${k.minggu} sedang ditutup oleh Guru.</p>
-        <p class="text-xs text-slate-500 mt-1">Pilih pertemuan lain yang terbuka atau tunggu Guru membukanya.</p>
+      <!-- Ringkasan Tugas TTS -->
+      <div class="p-3.5 rounded-xl bg-white border border-amber-200 space-y-2">
+        <p class="text-xs font-extrabold text-slate-800">🧩 Rekap Tugas TTS Masuk</p>
+        ${hasilTTS.length === 0
+          ? `<p class="text-[11px] text-slate-400 italic">Belum ada tugas TTS yang dikumpulkan.</p>`
+          : hasilTTS.map(s => `
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${escKh(s.nama)}</p>
+                  <p class="text-[10px] text-slate-500">Skor: <b>${s.skor}/100</b> • ${escKh(s.status)}</p>
+                </div>
+                <button onclick="terimaTugasTTSGuru('${s.email}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold shrink-0">
+                  ${s.status === "Diterima Guru" ? "✓ Diterima" : "Terima"}
+                </button>
+              </div>`).join("")
+        }
       </div>
-    ` : `
-      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
-        <b>Skenario:</b> ${k.skenario}
-      </div>
-      <div class="space-y-2.5">
-        ${k.opsi.map((op, i) => `
-          <button onclick="jawabStudiKasus(${skAktifIdx}, ${i})" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50 text-xs sm:text-sm font-medium transition">
-            <b>${String.fromCharCode(65 + i)}.</b> ${op.teks}
-            ${isGuru && op.benar ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">✓ Jawaban Tepat</span>` : ""}
-          </button>
-        `).join("")}
-      </div>
-      <div id="hasilStudiKasusBox" class="hidden mt-4 p-4 rounded-xl text-xs sm:text-sm font-semibold"></div>
-    `}
+    </div>
   `;
 }
 
-function pilihStudiKasus(idx) {
-  skAktifIdx = idx;
-  renderStudiKasusTabAktivitas();
-}
-
-function jawabStudiKasus(idxKasus, idxOpsi) {
-  const daftar = ambilDaftarKasus();
-  const k = daftar[idxKasus];
-  const op = k.opsi[idxOpsi];
-  const box = document.getElementById("hasilStudiKasusBox");
-  if (!box) return;
-
-  box.classList.remove("hidden");
-  if (op.benar) {
-    const baruPertama = tandaiKasusSelesaiUser(k.id);
-    if (baruPertama) {
-      if (typeof state !== "undefined") {
-        state.xp += 20;
-        if (typeof saveState === "function") saveState();
-      }
-    }
-    const pesan = `✅ ${op.umpan}${baruPertama ? " (+20 XP 🎉)" : ""}`;
-    renderStudiKasusTabAktivitas();
-    const boxBaru = document.getElementById("hasilStudiKasusBox");
-    if (boxBaru) {
-      boxBaru.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800";
-      boxBaru.innerText = pesan;
-    }
-  } else {
-    box.className = "mt-4 p-4 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 border border-rose-200 text-rose-800";
-    box.innerText = `❌ ${op.umpan}`;
-  }
-}
-
-function editStudiKasusGuru(idx) {
-  if (!isGuruKasus()) return alert("Hanya Guru yang dapat mengedit Studi Kasus.");
-  const daftar = ambilDaftarKasus();
-  const k = daftar[idx];
-
-  const judul = prompt("Edit Judul Studi Kasus:", k.judul);
-  if (judul === null) return;
-  const skenario = prompt("Edit Skenario Kasus:", k.skenario);
-  if (skenario === null) return;
-  const opA = prompt("Edit Opsi A (Jawaban Benar):", k.opsi[0].teks);
-  if (opA === null) return;
-  const opB = prompt("Edit Opsi B:", k.opsi[1].teks);
-  if (opB === null) return;
-  const opC = prompt("Edit Opsi C:", k.opsi[2].teks);
-  if (opC === null) return;
-
-  daftar[idx].judul = judul.trim() || k.judul;
-  daftar[idx].skenario = skenario.trim() || k.skenario;
-  daftar[idx].opsi[0].teks = opA.trim() || k.opsi[0].teks;
-  daftar[idx].opsi[1].teks = opB.trim() || k.opsi[1].teks;
-  daftar[idx].opsi[2].teks = opC.trim() || k.opsi[2].teks;
-
-  simpanDaftarKasus(daftar);
-  renderStudiKasusTabAktivitas();
-}
-
-function toggleKunciStudiKasus(idx) {
-  if (!isGuruKasus()) return;
-  const daftar = ambilDaftarKasus();
-  daftar[idx].terkunci = !daftar[idx].terkunci;
-  simpanDaftarKasus(daftar);
-  renderStudiKasusTabAktivitas();
-}
-
-function aturSemuaStudiKasus(kunci) {
-  if (!isGuruKasus()) return;
-  if (!confirm(kunci ? "Tutup semua 15 Studi Kasus untuk siswa?" : "Buka semua 15 Studi Kasus untuk siswa?")) return;
-  const daftar = ambilDaftarKasus().map(item => ({ ...item, terkunci: kunci }));
-  simpanDaftarKasus(daftar);
-  renderStudiKasusTabAktivitas();
-}
-
-// Timpa renderer lama dan pastikan selalu sinkron saat ganti sub-tab
+// Sinkronisasi otomatis
 window.renderKasus15 = renderStudiKasusTabAktivitas;
+window.renderRekapDasborGuruGabungan = renderRekapDasborGuruGabungan;
+
+const _prevPeranKhalifah = window.terapkanPeranUser;
+if (typeof _prevPeranKhalifah === "function") {
+  window.terapkanPeranUser = function (user) {
+    _prevPeranKhalifah(user);
+    renderStudiKasusTabAktivitas();
+    renderRekapDasborGuruGabungan();
+  };
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   renderStudiKasusTabAktivitas();
-  const btnKasus = document.getElementById("btn-sub-kasus");
-  if (btnKasus) {
-    btnKasus.addEventListener("click", renderStudiKasusTabAktivitas);
-  }
+  setTimeout(renderRekapDasborGuruGabungan, 400);
 });

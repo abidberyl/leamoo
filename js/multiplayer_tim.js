@@ -1,4 +1,4 @@
-// === KUIS REBUTAN TIM ONLINE (LIVE MULTIPLAYER VIA PEERJS WEBRTC) ===
+// === KUIS REBUTAN TIM ONLINE (HOST KHUSUS GURU, SISWA GABUNG TIM) ===
 const KEY_MP_SOAL = "leamoo_mp_soal_v1";
 const KEY_MP_LOCK = "leamoo_mp_lock_v1";
 const MP_PREFIX = "leamoo-ski-room-";
@@ -18,11 +18,11 @@ const defaultSoalMP = [
 
 let mp = {
   peer: null,
-  mode: null, // "host" | "client"
+  mode: null, // "host" (Guru) | "client" (Siswa)
   kodeRuang: "",
   namaTim: "",
   hostConn: null,
-  teams: {}, // { peerId: { id, namaTim, skor, sudahJawab, conn } }
+  teams: {},
   daftarSoal: [],
   ronde: -1,
   sisaWaktu: 15,
@@ -96,6 +96,35 @@ function renderMultiplayerUI() {
     return;
   }
 
+  // Menu Awal: Guru = Host Buat Ruang, Siswa = Gabung Tim dengan Kode dari Guru
+  const menuAwalHtml = isGuru ? `
+    <div id="mpMenuAwal" class="p-5 rounded-xl bg-slate-800/80 border border-amber-400/40 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h4 class="text-sm sm:text-base font-extrabold text-amber-300">👑 Panel Host Guru — Buat Ruang Pertandingan</h4>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Khusus Guru</span>
+      </div>
+      <p class="text-xs text-slate-300">Klik tombol di bawah untuk membuat <b>Kode Ruang 4 digit</b>, bagikan ke murid-murid di kelas, lalu kendalikan jalannya pertanyaan secara langsung.</p>
+      <button onclick="buatRuangHostMP()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:bg-amber-400 transition">
+        🚀 Buat Ruang Pertandingan (Jadi Host)
+      </button>
+    </div>
+  ` : `
+    <div id="mpMenuAwal" class="p-5 rounded-xl bg-slate-800/80 border border-emerald-400/40 space-y-3 max-w-xl">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h4 class="text-sm sm:text-base font-extrabold text-emerald-300">🤝 Gabung Pertandingan Tim</h4>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Mode Siswa</span>
+      </div>
+      <p class="text-xs text-slate-300">Minta <b>Kode Ruang 4 digit</b> yang dibuat oleh Guru, isi Nama Tim kamu, lalu klik Gabung untuk bertanding melawan tim lain secara live!</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input id="mpInputNamaTim" type="text" value="Tim ${user.nama.split(" ")[0]}" placeholder="Nama Tim (contoh: Tim Cordoba)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        <input id="mpInputKode" type="text" maxlength="6" placeholder="Kode Ruang dari Guru (4 digit)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase tracking-widest font-bold focus:outline-none focus:border-emerald-400" />
+      </div>
+      <button onclick="gabungRuangTimMP()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm hover:bg-emerald-400 transition">
+        ⚡ Gabung ke Ruang Guru
+      </button>
+    </div>
+  `;
+
   box.innerHTML = `
     ${barGuru}
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -104,34 +133,14 @@ function renderMultiplayerUI() {
           🌐 LIVE MULTIPLAYER TIM (+40 XP)
         </span>
         <h3 class="text-xl font-extrabold mt-2">🏆 Kuis Rebutan Tim Online</h3>
-        <p class="text-xs text-slate-300 mt-0.5">Buat ruang pertandingan lalu bagikan Kode Ruang 4 digit agar tim lain dari HP/laptop berbeda bisa langsung bergabung!</p>
+        <p class="text-xs text-slate-300 mt-0.5">${isGuru ? "Anda bertindak sebagai Host untuk memandu pertandingan antar tim siswa secara live." : "Bergabunglah bersama timmu menggunakan Kode Ruang dari Guru dan rebut juara 1!"}</p>
       </div>
       <span id="mpStatusKoneksi" class="text-[11px] font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">⚪ Siap Bermain</span>
     </div>
 
-    <!-- 1. LAYAR PILIH HOST ATAU GABUNG TIM -->
-    <div id="mpMenuAwal" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Buat Ruang (Host) -->
-      <div class="p-4 rounded-xl bg-slate-800/80 border border-indigo-400/30 space-y-3">
-        <h4 class="text-sm font-extrabold text-amber-300">👑 1. Buat Ruang (Host / Guru / Ketua)</h4>
-        <p class="text-xs text-slate-300">Dapatkan Kode Ruang 4 digit untuk dibagikan ke tim-tim lain di kelas, lalu kendalikan jalannya pertandingan.</p>
-        <button onclick="buatRuangHostMP()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs hover:bg-amber-400 transition">
-          🚀 Buat Ruang Pertandingan
-        </button>
-      </div>
+    ${menuAwalHtml}
 
-      <!-- Gabung Tim (Peserta) -->
-      <div class="p-4 rounded-xl bg-slate-800/80 border border-emerald-400/30 space-y-2.5">
-        <h4 class="text-sm font-extrabold text-emerald-300">🤝 2. Gabung Sebagai Tim</h4>
-        <input id="mpInputNamaTim" type="text" value="Tim ${user.nama.split(" ")[0]}" placeholder="Nama Tim (contoh: Tim Cordoba)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
-        <input id="mpInputKode" type="text" maxlength="6" placeholder="Masukkan Kode Ruang 4 Digit (contoh: 4821)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase tracking-widest font-bold focus:outline-none focus:border-emerald-400" />
-        <button onclick="gabungRuangTimMP()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 transition">
-          ⚡ Gabung ke Ruang Tim
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. LAYAR LOBI & PERTANDINGAN -->
+    <!-- LAYAR LOBI & PERTANDINGAN -->
     <div id="mpArenaAktif" class="hidden space-y-4">
       <div class="p-4 rounded-xl bg-slate-800/90 border border-indigo-400/40 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -165,11 +174,11 @@ function renderMultiplayerUI() {
       <!-- Papan Skor Tim Real-Time -->
       <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700">
         <div class="flex items-center justify-between mb-2.5">
-          <h4 class="text-xs font-extrabold text-indigo-300 uppercase">📊 Tim Bergabung &amp; Skor Live</h4>
+          <h4 class="text-xs font-extrabold text-indigo-300 uppercase">📊 Tim Siswa Bergabung &amp; Skor Live</h4>
           <span id="mpInfoJumlahTim" class="text-[11px] font-bold text-slate-400">0 Tim</span>
         </div>
         <div id="mpDaftarTim" class="space-y-2">
-          <p class="text-xs text-slate-400 italic">Menunggu tim lain bergabung menggunakan Kode Ruang di atas...</p>
+          <p class="text-xs text-slate-400 italic">Menunggu tim siswa bergabung menggunakan Kode Ruang di atas...</p>
         </div>
       </div>
     </div>
@@ -189,8 +198,11 @@ function pastikanPeerJSSiap() {
   return true;
 }
 
-// === MODE HOST (MEMBUAT RUANG) ===
+// === MODE HOST (KHUSUS GURU) ===
 function buatRuangHostMP() {
+  if (!isGuruMP()) {
+    return alert("Hanya Guru yang dapat menjadi Host dan membuat ruang pertandingan.");
+  }
   if (!pastikanPeerJSSiap()) return;
   bersihkanSesiMP();
 
@@ -201,11 +213,11 @@ function buatRuangHostMP() {
   mp.daftarSoal = [...ambilSoalMP()];
   mp.ronde = -1;
 
-  setStatusMP("🟡 Membuat Ruang...");
+  setStatusMP("🟡 Membuat Ruang Host...");
   mp.peer = new Peer(MP_PREFIX + kode);
 
   mp.peer.on("open", () => {
-    setStatusMP("🟢 Ruang Online Aktif");
+    setStatusMP("🟢 Ruang Host Guru Aktif");
     document.getElementById("mpMenuAwal").classList.add("hidden");
     document.getElementById("mpArenaAktif").classList.remove("hidden");
     document.getElementById("mpTampilKode").innerText = kode;
@@ -280,8 +292,9 @@ function tanganiPesanDariTim(conn, data) {
 }
 
 function mulaiPertandinganHost() {
+  if (!isGuruMP()) return;
   if (Object.keys(mp.teams).length === 0) {
-    return alert("Belum ada tim yang bergabung! Bagikan Kode Ruang " + mp.kodeRuang + " ke tim lain terlebih dahulu.");
+    return alert("Belum ada tim siswa yang bergabung! Bagikan Kode Ruang " + mp.kodeRuang + " ke siswa terlebih dahulu.");
   }
   mp.daftarSoal = [...ambilSoalMP()];
   mp.ronde = -1;
@@ -292,6 +305,7 @@ function mulaiPertandinganHost() {
 }
 
 function soalBerikutnyaHost() {
+  if (!isGuruMP()) return;
   clearInterval(mp.timerInt);
   mp.ronde++;
 
@@ -329,21 +343,21 @@ function soalBerikutnyaHost() {
   renderDaftarTimLive(ambilArrayTimUrut());
 }
 
-// === MODE TIM / CLIENT (BERGABUNG KE RUANG) ===
+// === MODE SISWA (GABUNG KE RUANG GURU) ===
 function gabungRuangTimMP() {
   if (!pastikanPeerJSSiap()) return;
   const namaTim = document.getElementById("mpInputNamaTim").value.trim();
   const kode = document.getElementById("mpInputKode").value.trim().replace(/\s+/g, "");
 
   if (!namaTim) return alert("Isi Nama Tim terlebih dahulu.");
-  if (kode.length < 4) return alert("Masukkan Kode Ruang 4 digit dari Host.");
+  if (kode.length < 4) return alert("Masukkan Kode Ruang 4 digit dari Guru.");
 
   bersihkanSesiMP();
   mp.mode = "client";
   mp.namaTim = namaTim;
   mp.kodeRuang = kode;
 
-  setStatusMP("🟡 Menghubungkan ke Ruang " + kode + "...");
+  setStatusMP("🟡 Menghubungkan ke Ruang Guru " + kode + "...");
   mp.peer = new Peer();
 
   mp.peer.on("open", () => {
@@ -361,15 +375,15 @@ function gabungRuangTimMP() {
     conn.on("data", data => tanganiPesanDariHost(data));
 
     conn.on("close", () => {
-      setStatusMP("🔴 Koneksi terputus dari Host");
-      alert("Ruang pertandingan telah ditutup oleh Host.");
+      setStatusMP("🔴 Koneksi terputus dari Host Guru");
+      alert("Ruang pertandingan telah ditutup oleh Guru.");
       keluarRuangMP();
     });
   });
 
   mp.peer.on("error", () => {
     setStatusMP("🔴 Ruang tidak ditemukan");
-    alert("Gagal terhubung ke Kode Ruang " + kode + ". Pastikan Host sudah membuka ruang dan kode benar.");
+    alert("Gagal terhubung ke Kode Ruang " + kode + ". Pastikan Guru sudah membuka ruang dan kode benar.");
   });
 }
 
@@ -404,7 +418,7 @@ function tampilkanSoalDiLayar(data, isHostView) {
   document.getElementById("mpLabelRonde").innerText = `Ronde ${data.ronde} / ${data.total}`;
   document.getElementById("mpTeksSoal").innerText = data.q;
   document.getElementById("mpFeedbackTim").innerText = isHostView
-    ? "📺 Layar Host — Menunggu tim-tim mengirimkan jawaban..."
+    ? "📺 Layar Host Guru — Menunggu tim siswa mengirimkan jawaban..."
     : "⚡ Cepat pilih jawaban yang paling tepat!";
 
   const warnaOpsi = [
@@ -433,7 +447,7 @@ function tampilkanSoalDiLayar(data, isHostView) {
       document.querySelectorAll(".mp-opsi-btn").forEach(b => (b.disabled = true));
       const fb = document.getElementById("mpFeedbackTim");
       if (fb && !mp.sudahJawabClient && !isHostView) {
-        fb.innerText = "⏰ Waktu habis! Tunggu Host melanjutkan ke soal berikutnya.";
+        fb.innerText = "⏰ Waktu habis! Tunggu Guru melanjutkan ke soal berikutnya.";
       } else if (fb && isHostView) {
         fb.innerText = "⏰ Waktu ronde habis! Klik Soal Berikutnya.";
       }
@@ -460,7 +474,7 @@ function renderDaftarTimLive(teams) {
   if (!wadah) return;
 
   if (teams.length === 0) {
-    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Menunggu tim lain bergabung menggunakan Kode Ruang di atas...</p>`;
+    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Menunggu tim siswa bergabung menggunakan Kode Ruang di atas...</p>`;
     return;
   }
 
@@ -490,7 +504,7 @@ function tampilkanPodiumMP(teams) {
       <div class="text-4xl">🏆</div>
       <h4 class="text-xl font-black text-amber-400">PERTANDINGAN SELESAI!</h4>
       <p class="text-sm text-white">Juara 1 diraih oleh <b class="text-emerald-300">${juara}</b>!</p>
-      <p class="text-xs text-slate-300">Seluruh tim peserta mendapat bonus <b>+40 XP</b> ke Papan Peringkat Kelas.</p>
+      <p class="text-xs text-slate-300">Seluruh tim siswa mendapat bonus <b>+40 XP</b> ke Papan Peringkat Kelas.</p>
     </div>
   `;
   renderDaftarTimLive(teams);
@@ -533,6 +547,16 @@ function toggleKunciMPGuru() {
   if (!isGuruMP()) return;
   localStorage.setItem(KEY_MP_LOCK, String(!isMPDikunci()));
   renderMultiplayerUI();
+}
+
+// Sinkron otomatis begitu Guru atau Siswa selesai login
+const _prevTerapkanPeranMP = window.terapkanPeranUser;
+if (typeof _prevTerapkanPeranMP === "function") {
+  window.terapkanPeranUser = function (user) {
+    _prevTerapkanPeranMP(user);
+    pasangWadahMultiplayer();
+    renderMultiplayerUI();
+  };
 }
 
 document.addEventListener("DOMContentLoaded", () => {

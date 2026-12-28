@@ -1,8 +1,9 @@
-// === FORUM DISKUSI KELAS (DENGAN PERTANYAAN PEMANTIK, EDIT & BUKA/KUNCI GURU) + PDF ===
+// === FORUM DISKUSI KELAS & BERBAGI DOKUMEN (UNGGAH KHUSUS SISWA, REVIEW KHUSUS GURU) ===
 const KEY_DISKUSI_TOPIK = "leamoo_diskusi_topik_v2";
 const KEY_DISKUSI_KOMEN = "leamoo_diskusi_komen_v2";
 const KEY_DISKUSI_LOCK = "leamoo_diskusi_lock_v2";
 const KEY_PDF_LIST = "leamoo_pdf_v1";
+const KEY_PDF_LOCK = "leamoo_pdf_lock_v1";
 
 const defaultPertanyaanDiskusi = [
   { id: 1, minggu: "Minggu 1–3", pertanyaan: "Menurut pendapatmu, mengapa prinsip Syura (Khulafaur Rasyidin) dan toleransi intelektual di Cordoba sangat menentukan keberhasilan sebuah peradaban?" },
@@ -19,8 +20,24 @@ function isGuruDiskusi() {
   return u ? u.role === "guru" : (typeof state !== "undefined" && state.role === "guru");
 }
 
+function ambilUserDiskusi() {
+  return JSON.parse(localStorage.getItem("leamoo_user_v1")) || { nama: "Siswa", email: "siswa@leamoo.id", role: "siswa" };
+}
+
+function escDiskusi(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function isDiskusiDikunci() {
   return localStorage.getItem(KEY_DISKUSI_LOCK) === "true";
+}
+
+function isPDFDikunci() {
+  return localStorage.getItem(KEY_PDF_LOCK) === "true";
 }
 
 function ambilTopikDiskusi() {
@@ -42,6 +59,7 @@ function simpanKomentarDiskusi(data) {
   localStorage.setItem(KEY_DISKUSI_KOMEN, JSON.stringify(data));
 }
 
+// === BAGIAN 1: FORUM DISKUSI KELAS ===
 function renderDiskusi() {
   const inputBox = document.getElementById("inputDiskusi");
   const wadahKomen = document.getElementById("listDiskusi");
@@ -53,7 +71,6 @@ function renderDiskusi() {
   if (topikDiskusiAktifIdx >= daftarTopik.length) topikDiskusiAktifIdx = 0;
   const topikAktif = daftarTopik[topikDiskusiAktifIdx];
 
-  // Sisipkan kotak Pertanyaan Pemantik tepat di atas textarea diskusi
   let boxTopik = document.getElementById("boxPertanyaanDiskusi");
   if (!boxTopik) {
     boxTopik = document.createElement("div");
@@ -80,16 +97,15 @@ function renderDiskusi() {
       ${daftarTopik.map((t, i) => `
         <button onclick="pilihTopikDiskusi(${i})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
           i === topikDiskusiAktifIdx ? "bg-indigo-600 text-white" : "bg-white text-slate-700 border border-slate-200 hover:bg-indigo-100"
-        }">Topik ${i + 1} (${t.minggu})</button>
+        }">Topik ${i + 1} (${escDiskusi(t.minggu)})</button>
       `).join("")}
     </div>
 
     <p class="text-xs sm:text-sm font-bold text-slate-900 bg-white p-3 rounded-xl border border-indigo-100">
-      ❓ ${topikAktif.pertanyaan}
+      ❓ ${escDiskusi(topikAktif.pertanyaan)}
     </p>
   `;
 
-  // Kunci input komentar jika forum ditutup untuk siswa
   const btnKirim = inputBox.nextElementSibling;
   if (terkunci && !isGuru) {
     inputBox.disabled = true;
@@ -101,7 +117,6 @@ function renderDiskusi() {
     if (btnKirim) btnKirim.disabled = false;
   }
 
-  // Filter komentar sesuai topik aktif
   const semuaKomen = ambilKomentarDiskusi().filter(k => k.topikId === topikAktif.id);
   if (semuaKomen.length === 0) {
     wadahKomen.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada tanggapan pada topik ini. Jadilah yang pertama berpendapat!</p>`;
@@ -110,13 +125,13 @@ function renderDiskusi() {
       <div class="p-3 rounded-xl border ${k.role === "guru" ? "bg-amber-50 border-amber-200" : "bg-slate-50 border-slate-200"}">
         <div class="flex items-center justify-between gap-2 mb-1">
           <div class="flex items-center gap-1.5">
-            <span class="text-xs font-extrabold text-slate-800">${k.nama}</span>
+            <span class="text-xs font-extrabold text-slate-800">${escDiskusi(k.nama)}</span>
             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${k.role === "guru" ? "bg-amber-200 text-amber-900" : "bg-indigo-100 text-indigo-700"}">${k.role === "guru" ? "Guru" : "Siswa"}</span>
-            <span class="text-[10px] text-slate-400">• ${k.waktu}</span>
+            <span class="text-[10px] text-slate-400">• ${escDiskusi(k.waktu)}</span>
           </div>
           ${isGuru ? `<button onclick="hapusKomentarGuru(${k.id})" class="text-[10px] font-bold text-rose-600 hover:underline">Hapus</button>` : ""}
         </div>
-        <p class="text-xs text-slate-700 whitespace-pre-line">${k.isi}</p>
+        <p class="text-xs text-slate-700 whitespace-pre-line">${escDiskusi(k.isi)}</p>
       </div>
     `).join("");
   }
@@ -133,7 +148,7 @@ function kirimDiskusi() {
   const isi = input ? input.value.trim() : "";
   if (!isi) return alert("Tulis jawaban atau tanggapanmu terlebih dahulu.");
 
-  const user = JSON.parse(localStorage.getItem("leamoo_user_v1")) || { nama: "Siswa", role: "siswa" };
+  const user = ambilUserDiskusi();
   const topik = ambilTopikDiskusi()[topikDiskusiAktifIdx];
   const daftar = ambilKomentarDiskusi();
 
@@ -203,7 +218,7 @@ function toggleKunciDiskusiGuru() {
   renderDiskusi();
 }
 
-// === BERBAGI DOKUMEN PDF (TETAP AKTIF) ===
+// === BAGIAN 2: BERBAGI DOKUMEN PDF (HANYA SISWA YANG UNGGAH, GURU MEREVIEW JAWABAN) ===
 function ambilDaftarPDF() {
   return JSON.parse(localStorage.getItem(KEY_PDF_LIST)) || [];
 }
@@ -213,71 +228,226 @@ function simpanDaftarPDF(data) {
     localStorage.setItem(KEY_PDF_LIST, JSON.stringify(data));
     return true;
   } catch (e) {
-    alert("Penyimpanan browser penuh! Gunakan tautan Google Drive untuk file besar.");
+    alert("Penyimpanan browser penuh! Gunakan tautan Google Drive untuk file berukuran besar.");
     return false;
   }
 }
 
 function unggahPDF() {
+  if (isGuruDiskusi()) return alert("Bagian ini khusus untuk Siswa mengunggah jawaban. Guru cukup mereview hasil siswa di bawah.");
+  if (isPDFDikunci()) return alert("Pengumpulan dokumen PDF sedang ditutup oleh Guru.");
+
   const judul = document.getElementById("judulPDF").value.trim();
   const file = document.getElementById("filePDF").files[0];
   if (!file) return alert("Pilih file PDF terlebih dahulu.");
-  if (file.size > 2 * 1024 * 1024) return alert("Ukuran PDF maksimal 2 MB.");
+  if (file.type !== "application/pdf") return alert("File yang diunggah harus berformat .PDF.");
+  if (file.size > 2 * 1024 * 1024) return alert("Ukuran PDF maksimal 2 MB. Untuk file besar, gunakan kolom Tautan PDF (Google Drive).");
 
+  const user = ambilUserDiskusi();
   const reader = new FileReader();
   reader.onload = e => {
     const daftar = ambilDaftarPDF();
-    daftar.unshift({ id: Date.now(), judul: judul || file.name, namaFile: file.name, tipe: "upload", url: e.target.result });
+    daftar.unshift({
+      id: Date.now(),
+      judul: judul || file.name,
+      namaFile: file.name,
+      tipe: "upload",
+      url: e.target.result,
+      pengunggah: user.nama,
+      email: user.email,
+      waktu: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
+      nilai: "",
+      review: ""
+    });
     if (simpanDaftarPDF(daftar)) {
       document.getElementById("judulPDF").value = "";
       document.getElementById("filePDF").value = "";
+      if (typeof tambahXPSiswaAktif === "function") tambahXPSiswaAktif(15);
       renderDaftarPDF();
+      alert("Dokumen PDF berhasil dikirim untuk direview Guru! (+15 XP)");
     }
   };
   reader.readAsDataURL(file);
 }
 
 function tambahLinkPDF() {
+  if (isGuruDiskusi()) return alert("Bagian ini khusus untuk Siswa membagikan tautan jawaban. Guru cukup mereview hasil siswa di bawah.");
+  if (isPDFDikunci()) return alert("Pengumpulan tautan PDF sedang ditutup oleh Guru.");
+
   const judul = document.getElementById("judulLinkPDF").value.trim();
   const url = document.getElementById("urlLinkPDF").value.trim();
-  if (!judul || !url) return alert("Isi judul dan tautan PDF.");
+  if (!judul || !url) return alert("Isi judul dan tautan PDF (Google Drive / Canva).");
 
+  const user = ambilUserDiskusi();
   const daftar = ambilDaftarPDF();
-  daftar.unshift({ id: Date.now(), judul, namaFile: "Tautan PDF Online", tipe: "link", url });
+  daftar.unshift({
+    id: Date.now(),
+    judul,
+    namaFile: "Tautan Dokumen Online",
+    tipe: "link",
+    url,
+    pengunggah: user.nama,
+    email: user.email,
+    waktu: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
+    nilai: "",
+    review: ""
+  });
   simpanDaftarPDF(daftar);
   document.getElementById("judulLinkPDF").value = "";
   document.getElementById("urlLinkPDF").value = "";
+  if (typeof tambahXPSiswaAktif === "function") tambahXPSiswaAktif(15);
+  renderDaftarPDF();
+  alert("Tautan dokumen berhasil dikirim untuk direview Guru! (+15 XP)");
+}
+
+function reviewDokumenGuru(id) {
+  if (!isGuruDiskusi()) return alert("Hanya Guru yang dapat mereview dokumen siswa.");
+  const daftar = ambilDaftarPDF();
+  const idx = daftar.findIndex(p => p.id === id);
+  if (idx === -1) return;
+
+  const d = daftar[idx];
+  const nilai = prompt(`Beri Nilai (0–100) untuk dokumen "${d.judul}" (${d.pengunggah || "Siswa"}):`, String(d.nilai || "90"));
+  if (nilai === null) return;
+  const review = prompt("Tulis catatan review / masukan Guru:", d.review || "Jawaban sudah baik dan sesuai materi.");
+  if (review === null) return;
+
+  daftar[idx].nilai = Math.min(100, Math.max(0, Number(nilai) || 0));
+  daftar[idx].review = review.trim();
+  simpanDaftarPDF(daftar);
   renderDaftarPDF();
 }
 
 function hapusPDF(id) {
-  simpanDaftarPDF(ambilDaftarPDF().filter(p => p.id !== id));
+  const user = ambilUserDiskusi();
+  const daftar = ambilDaftarPDF();
+  const target = daftar.find(p => p.id === id);
+  if (!target) return;
+
+  const bolehHapus = isGuruDiskusi() || (target.email && target.email === user.email);
+  if (!bolehHapus) return alert("Kamu hanya bisa menghapus dokumen milikmu sendiri.");
+  if (!confirm(`Hapus dokumen "${target.judul}"?`)) return;
+
+  simpanDaftarPDF(daftar.filter(p => p.id !== id));
   renderDaftarPDF();
+}
+
+function toggleKunciPDFGuru() {
+  if (!isGuruDiskusi()) return;
+  localStorage.setItem(KEY_PDF_LOCK, String(!isPDFDikunci()));
+  renderDaftarPDF();
+}
+
+function aturTampilanFormPDF(wadah, isGuru, terkunci) {
+  const cardPDF = wadah.closest(".bg-white") || wadah.parentElement;
+  if (!cardPDF) return;
+
+  // Cari dan sembunyikan seluruh blok form upload PDF ketika di Mode Guru atau saat dikunci
+  const sembunyikanForm = isGuru || terkunci;
+  const idsForm = ["judulPDF", "filePDF", "judulLinkPDF", "urlLinkPDF"];
+
+  Array.from(cardPDF.children).forEach(child => {
+    if (child.id === "listPDF" || child.contains(wadah) || child.id === "bannerModePDF") return;
+
+    const punyaInputForm = idsForm.some(id => child.id === id || child.querySelector(`#${id}`));
+    const teks = (child.innerText || "").toLowerCase();
+    const adalahLabelUpload = teks.includes("unggah file pdf") || teks.includes("tempel tautan pdf") || teks.includes("tambah tautan pdf");
+
+    if (punyaInputForm || adalahLabelUpload) {
+      child.classList.toggle("hidden", sembunyikanForm);
+    }
+  });
+
+  // Sisipkan banner info khusus di bagian atas kartu Berbagi Dokumen
+  let banner = document.getElementById("bannerModePDF");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "bannerModePDF";
+    cardPDF.insertBefore(banner, cardPDF.firstChild);
+  }
+
+  if (isGuru) {
+    banner.className = "mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2";
+    banner.innerHTML = `
+      <div>
+        <p class="text-xs font-extrabold text-amber-950">👨‍🏫 Mode Review Guru — Jawaban Dokumen Siswa</p>
+        <p class="text-[11px] text-amber-800">Hanya siswa yang dapat mengunggah dokumen. Klik <b>✏️ Review &amp; Nilai</b> pada tiap kiriman.</p>
+      </div>
+      <button onclick="toggleKunciPDFGuru()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${terkunci ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+        ${terkunci ? "🔓 Buka Upload Siswa" : "🔒 Kunci Upload Siswa"}
+      </button>
+    `;
+  } else if (terkunci) {
+    banner.className = "mb-4 p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600";
+    banner.innerHTML = `🔒 Pengumpulan dokumen PDF sedang <b>ditutup sementara oleh Guru</b>.`;
+  } else {
+    banner.className = "hidden";
+    banner.innerHTML = "";
+  }
 }
 
 function renderDaftarPDF() {
   const wadah = document.getElementById("listPDF");
   if (!wadah) return;
+
   const isGuru = isGuruDiskusi();
+  const terkunci = isPDFDikunci();
+  const user = ambilUserDiskusi();
+
+  aturTampilanFormPDF(wadah, isGuru, terkunci);
+
   const daftar = ambilDaftarPDF();
   if (daftar.length === 0) {
-    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada dokumen PDF yang dibagikan.</p>`;
+    wadah.innerHTML = `<p class="text-xs text-slate-400 italic">${isGuru ? "Belum ada siswa yang mengunggah dokumen jawaban." : "Belum ada dokumen PDF yang dibagikan. Unggah jawabanmu di atas!"}</p>`;
     return;
   }
-  wadah.innerHTML = daftar.map(p => `
-    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <p class="text-xs font-bold text-slate-800 truncate">📄 ${p.judul}</p>
-        <p class="text-[10px] text-slate-500">${p.namaFile}</p>
+
+  wadah.innerHTML = daftar.map(p => {
+    const sudahDireview = p.nilai !== "" && p.nilai !== undefined && p.nilai !== null;
+    const milikSaya = !isGuru && p.email && p.email === user.email;
+
+    return `
+      <div class="p-3.5 rounded-xl border ${sudahDireview ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50"} space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-800 truncate">📄 ${escDiskusi(p.judul)}</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">
+              👤 <b>${escDiskusi(p.pengunggah || "Siswa")}</b> ${p.email ? `<span class="text-indigo-600">(${escDiskusi(p.email)})</span>` : ""}
+              ${p.waktu ? `• <span class="text-slate-400">${escDiskusi(p.waktu)}</span>` : ""}
+            </p>
+            <p class="text-[10px] text-slate-400">${escDiskusi(p.namaFile)}</p>
+          </div>
+
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${sudahDireview ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+            ${sudahDireview ? `✓ Nilai: ${p.nilai}/100` : "Menunggu Review"}
+          </span>
+        </div>
+
+        ${p.review ? `
+          <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-[11px] text-emerald-900">
+            <b>💬 Review Guru:</b> ${escDiskusi(p.review)}
+          </div>
+        ` : ""}
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <a href="${p.url}" ${p.tipe === "upload" ? `download="${escDiskusi(p.namaFile)}"` : `target="_blank"`}
+            class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 transition">
+            ${p.tipe === "upload" ? "⬇️ Unduh PDF" : "🔗 Buka Tautan ↗"}
+          </a>
+          ${isGuru ? `
+            <button onclick="reviewDokumenGuru(${p.id})" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700 transition">
+              ✏️ ${sudahDireview ? "Edit Review" : "Review & Nilai"}
+            </button>
+          ` : ""}
+          ${(isGuru || milikSaya) ? `
+            <button onclick="hapusPDF(${p.id})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200">
+              🗑️ Hapus
+            </button>
+          ` : ""}
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <a href="${p.url}" ${p.tipe === "upload" ? `download="${p.namaFile}"` : `target="_blank"`} class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">
-          ${p.tipe === "upload" ? "Unduh" : "Buka ↗"}
-        </a>
-        ${isGuru ? `<button onclick="hapusPDF(${p.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">🗑️</button>` : ""}
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
